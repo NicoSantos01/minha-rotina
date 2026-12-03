@@ -8,28 +8,14 @@ console.log("Supabase conectado:", !!supabaseClient);
 // ==========================================
 // AUTENTICAÇÃO — MINHA ROTINA
 // ==========================================
-
   // Elementos da tela de login
-  const telaAutenticacao =
-      document.getElementById("telaAutenticacao");
-
-  const formAutenticacao =
-      document.getElementById("formAutenticacao");
-
-  const authEmail =
-      document.getElementById("authEmail");
-
-  const authSenha =
-      document.getElementById("authSenha");
-
-  const btnEntrar =
-      document.getElementById("btnEntrar");
-
-  const btnCriarConta =
-      document.getElementById("btnCriarConta");
-
-  const mensagemAuth =
-      document.getElementById("mensagemAuth");
+  const telaAutenticacao = document.getElementById("telaAutenticacao");
+  const formAutenticacao = document.getElementById("formAutenticacao");
+  const authEmail = document.getElementById("authEmail");
+  const authSenha = document.getElementById("authSenha");
+  const btnEntrar = document.getElementById("btnEntrar");
+  const btnCriarConta = document.getElementById("btnCriarConta");
+  const mensagemAuth = document.getElementById("mensagemAuth");
 
   // Controle do modo de autenticação
   let modoCadastro = false;
@@ -3356,42 +3342,133 @@ document.querySelectorAll(
       "flex";
   }
   
+  // MENU INTELIGENTE DO HISTÓRICO
+  let menuHistoricoAtivo = null;
+  let botaoHistoricoAtivo = null;
+  let origemMenuHistorico = null;
+  let fundoMenuHistorico = null;
+
+  // FECHAR MENU
+  function fecharMenuHistorico() {
+    if (menuHistoricoAtivo) {
+      menuHistoricoAtivo.style.display = "none";
+      menuHistoricoAtivo.style.top = "";
+      menuHistoricoAtivo.style.left = "";
+      menuHistoricoAtivo.classList.remove("menu-flutuante");
+
+      if (origemMenuHistorico) {
+        origemMenuHistorico.appendChild(menuHistoricoAtivo);
+      }
+    }
+
+    if (botaoHistoricoAtivo) {
+      botaoHistoricoAtivo.setAttribute("aria-expanded", "false");
+    }
+
+    if (fundoMenuHistorico) {
+      fundoMenuHistorico.remove();
+    }
+
+    menuHistoricoAtivo = null;
+    botaoHistoricoAtivo = null;
+    origemMenuHistorico = null;
+    fundoMenuHistorico = null;
+  }
+
+  // ABRIR MENU
+  function abrirMenuHistorico(botao, menu) {
+    fecharMenuHistorico();
+
+    menuHistoricoAtivo = menu;
+    botaoHistoricoAtivo = botao;
+    origemMenuHistorico = menu.parentElement;
+
+    // Cria o fundo embaçado
+    fundoMenuHistorico = document.createElement("div");
+    fundoMenuHistorico.className = "fundo-menu-pontos";
+
+    document.body.appendChild(fundoMenuHistorico);
+
+    fundoMenuHistorico.addEventListener("click", fecharMenuHistorico);
+
+    // Coloca o menu acima do calendário
+    document.body.appendChild(menu);
+
+    menu.classList.add("menu-flutuante");
+    menu.style.display = "block";
+
+    botao.setAttribute("aria-expanded", "true");
+
+    // Calcula o espaço disponível
+    const posicao = botao.getBoundingClientRect();
+    const largura = menu.offsetWidth;
+    const altura = menu.offsetHeight;
+
+    const margem = 12;
+    const distancia = 6;
+
+    const larguraTela = document.documentElement.clientWidth;
+    const alturaTela = document.documentElement.clientHeight;
+
+    let esquerda = posicao.right - largura;
+    let topo = posicao.bottom + distancia;
+
+    // Verifica o espaço à esquerda
+    if (esquerda < margem) {
+      esquerda = posicao.left;
+    }
+
+    // Impede que ultrapasse as laterais
+    esquerda = Math.max(
+      margem,
+      Math.min(esquerda, larguraTela - largura - margem)
+    );
+
+    // Abre para cima se não houver espaço abaixo
+    if (topo + altura > alturaTela - margem) {
+      topo = posicao.top - altura - distancia;
+    }
+
+    // Impede que ultrapasse a tela verticalmente
+    topo = Math.max(
+      margem,
+      Math.min(topo, alturaTela - altura - margem)
+    );
+
+    menu.style.left = `${esquerda}px`;
+    menu.style.top = `${topo}px`;
+  }
+
+  // Fecha ao redimensionar a tela
+  window.addEventListener("resize", fecharMenuHistorico);
+
+  // Fecha ao pressionar ESC
+  document.addEventListener("keydown", evento => {
+    if (evento.key === "Escape") {
+      fecharMenuHistorico();
+    }
+  });
+
   document.addEventListener("click", evento => {
     // ABRIR OU FECHAR MENU DOS TRES PONTINHOS
     const botaoMenu = evento.target.closest(
       ".btn-menu-historico"
     );
-  
+
     if (botaoMenu) {
       evento.stopPropagation();
-  
+
+      if (botaoHistoricoAtivo === botaoMenu) {
+        fecharMenuHistorico();
+        return;
+      }
+
       const menu = botaoMenu.nextElementSibling;
-      const estaAberto = menu.style.display !== "none";
-  
-      // Fecha os outros menus do histórico
-      document.querySelectorAll(
-        ".opcoes-menu-historico"
-      ).forEach(outroMenu => {
-        outroMenu.style.display = "none";
-  
-        const outroBotao = outroMenu.previousElementSibling;
-  
-        if (outroBotao) {
-          outroBotao.setAttribute(
-          "aria-expanded",
-          "false"
-          );
-        }
-      });
-  
-      // Alterna o menu selecionado
-      menu.style.display = estaAberto ? "none" : "block";
-  
-      botaoMenu.setAttribute(
-        "aria-expanded",
-        String(!estaAberto)
-      );
-  
+
+      if (menu) {
+        abrirMenuHistorico(botaoMenu, menu);
+      }
+
       return;
     }
   
@@ -3401,6 +3478,7 @@ document.querySelectorAll(
     );
   
     if (botaoEditar) {
+      fecharMenuHistorico();
       abrirEdicaoJornada(botaoEditar.dataset.data);
       return;
     }
@@ -3412,6 +3490,8 @@ document.querySelectorAll(
   
     if (botaoExcluir) {
       const data = botaoExcluir.dataset.data;
+
+      fecharMenuHistorico();
   
       const confirmar = confirm(
         "Deseja excluir o registro desta jornada? Essa ação não pode ser desfeita."
