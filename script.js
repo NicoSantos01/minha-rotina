@@ -2987,7 +2987,7 @@ document.querySelectorAll(
       return;
     }
   
-    entradaTrabalho.textContent = formatarHorario(jornadaTrabalho.totalEntradas);
+    entradaTrabalho.textContent = formatarHorario(jornadaTrabalho.entrada);
     saidaTrabalho.textContent = formatarHorario(jornadaTrabalho.saida);
   
     if (!jornadaTrabalho.entrada) {
