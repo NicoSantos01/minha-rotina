@@ -30,7 +30,7 @@
 <body>
 
 <!-- ==========================================
-     TELA DE AUTENTICAÇÃO
+  TELA DE AUTENTICAÇÃO
 ========================================== -->
 <section id="telaAutenticacao" class="tela-autenticacao" hidden>
   <div class="auth-card">
@@ -145,9 +145,7 @@
           data-tela="metas">
           🎯 Metas
         </button>
-          
       </div>
-    
     </nav>
 
     <!-- ========================= -->
@@ -333,31 +331,19 @@
       <!-- SONO -->
       <div id="blocoSono">
         <div>
-          <label for="horaDormiu">
-            🌙 Dormiu às
-          </label>
-  
-          <input
-            type="time"
-            id="horaDormiu"
-          >
+          <label for="horaDormiu">🌙 Dormiu às</label>
+          <input type="time" id="horaDormiu">
         </div>
     
         <div>
-          <label for="horaAcordou">
-            ☀️ Acordou às
-          </label>
-  
-          <input
-            type="time"
-            id="horaAcordou"
-          >
+          <label for="horaAcordou">☀️ Acordou às</label>
+          <input type="time" id="horaAcordou">
         </div>
     
         <div id="resultadoSono">
           ⏱️ — 
         </div>
-  
+
         <div>
           🎯 Meta: 8h
         </div>
@@ -831,417 +817,417 @@
     </div>
   </div>
 
-<!-- ========================= -->
-<!-- MÓDULO DE ESTUDO -->
-<!-- ========================= -->
-<section id="telaEstudos" class="tela-modulo">
-  <div class="modulo-cabecalho">
-    <h2>📚 Estudos</h2>
-    <p>Organize seus estudos e acompanhe seu progresso.</p>
-  </div>
-
-  <!-- PRÓXIMAS ATIVIDADES -->
-  <div class="bloco-estudos">
-    <div class="titulo-bloco-estudos">
-      <h3>🔔 Próximas atividades</h3>
+  <!-- ========================= -->
+  <!-- MÓDULO DE ESTUDO -->
+  <!-- ========================= -->
+  <section id="telaEstudos" class="tela-modulo">
+    <div class="modulo-cabecalho">
+      <h2>📚 Estudos</h2>
+      <p>Organize seus estudos e acompanhe seu progresso.</p>
     </div>
 
-    <div id="proximasAtividadesEstudos">
-      <p class="estado-vazio-estudos">
-        Nenhuma atividade próxima.
-      </p>
-    </div>
-  </div>
+    <!-- PRÓXIMAS ATIVIDADES -->
+    <div class="bloco-estudos">
+      <div class="titulo-bloco-estudos">
+        <h3>🔔 Próximas atividades</h3>
+      </div>
 
-  <!-- MEUS ESTUDOS -->
-  <div class="bloco-estudos">
-    <div class="titulo-bloco-estudos">
-      <h3>📚 Meus estudos</h3>
-    </div>
-
-    <div id="listaEstudos">
-      <p class="estado-vazio-estudos">
-        Você ainda não cadastrou nenhum estudo.
-      </p>
-    </div>
-  </div>
-
-  <!-- ADICIONAR ESTUDO -->
-  <button id="btnNovoEstudo" class="btn-novo-estudo">
-    + Adicionar estudo
-  </button>
-
-  <!-- DETALHE DO ESTUDO -->
-  <div id="detalheEstudo" class="detalhe-estudo">
-    <div class="caixa-detalhe-estudo">
-      <button id="btnVoltarEstudos" class="btn-voltar-estudos">
-        ← Voltar
-      </button>
-
-      <div id="conteudoDetalheEstudo">
-        <h2>📚 Estudo</h2>
+      <div id="proximasAtividadesEstudos">
+        <p class="estado-vazio-estudos">
+          Nenhuma atividade próxima.
+        </p>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL NOVO ESTUDO -->
-  <div id="modalEstudo" class="modal-estudo">
-    <div class="modal-estudo-caixa">
-      <h2>Novo estudo</h2>
-      <label for="nomeEstudo">
-        Nome
-      </label>
+    <!-- MEUS ESTUDOS -->
+    <div class="bloco-estudos">
+      <div class="titulo-bloco-estudos">
+        <h3>📚 Meus estudos</h3>
+      </div>
 
-      <input
-        type="text"
-        id="nomeEstudo"
-        placeholder="Ex: Sistemas de Informação"
-      >
+      <div id="listaEstudos">
+        <p class="estado-vazio-estudos">
+          Você ainda não cadastrou nenhum estudo.
+        </p>
+      </div>
+    </div>
 
-      <label for="tipoEstudo">
-        Tipo
-      </label>
+    <!-- ADICIONAR ESTUDO -->
+    <button id="btnNovoEstudo" class="btn-novo-estudo">
+      + Adicionar estudo
+    </button>
 
-      <select id="tipoEstudo">
-        <option value="faculdade">
-          🎓 Faculdade
-        </option>
+    <!-- DETALHE DO ESTUDO -->
+    <div id="detalheEstudo" class="detalhe-estudo">
+      <div class="caixa-detalhe-estudo">
+        <button id="btnVoltarEstudos" class="btn-voltar-estudos">
+          ← Voltar
+        </button>
 
-        <option value="curso">
-          💻 Curso
-        </option>
+        <div id="conteudoDetalheEstudo">
+          <h2>📚 Estudo</h2>
+        </div>
+      </div>
+    </div>
 
-        <option value="certificacao">
-          🏆 Certificação
-        </option>
-
-        <option value="pessoal">
-          🧠 Estudo pessoal
-        </option>
-
-        <option value="outro">
-          📚 Outro
-        </option>
-      </select>
-
-      <!-- CAMPOS DA FACULDADE -->
-      <div id="camposFaculdade" class="campos-tipo-estudo">
-        <label for="cursoFaculdade">
-          Curso
+    <!-- MODAL NOVO ESTUDO -->
+    <div id="modalEstudo" class="modal-estudo">
+      <div class="modal-estudo-caixa">
+        <h2>Novo estudo</h2>
+        <label for="nomeEstudo">
+          Nome
         </label>
 
         <input
           type="text"
-          id="cursoFaculdade"
+          id="nomeEstudo"
           placeholder="Ex: Sistemas de Informação"
         >
 
-        <label for="semestreFaculdade">
-          Semestre
+        <label for="tipoEstudo">
+          Tipo
+        </label>
+
+        <select id="tipoEstudo">
+          <option value="faculdade">
+            🎓 Faculdade
+          </option>
+
+          <option value="curso">
+            💻 Curso
+          </option>
+
+          <option value="certificacao">
+            🏆 Certificação
+          </option>
+
+          <option value="pessoal">
+            🧠 Estudo pessoal
+          </option>
+
+          <option value="outro">
+            📚 Outro
+          </option>
+        </select>
+
+        <!-- CAMPOS DA FACULDADE -->
+        <div id="camposFaculdade" class="campos-tipo-estudo">
+          <label for="cursoFaculdade">
+            Curso
+          </label>
+
+          <input
+            type="text"
+            id="cursoFaculdade"
+            placeholder="Ex: Sistemas de Informação"
+          >
+
+          <label for="semestreFaculdade">
+            Semestre
+          </label>
+
+          <input
+            type="text"
+            id="semestreFaculdade"
+            placeholder="Ex: 2026/2"
+          >
+        </div>
+
+        <div class="acoes-modal-estudo">
+          <button id="salvarEstudo">
+            Criar
+          </button>
+
+          <button
+            id="cancelarEstudo"
+            class="btn-cancelar-estudo">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL NOVA MATÉRIA -->
+    <div id="modalMateria" class="modal-estudo">
+      <div class="modal-estudo-caixa">
+        <h2>Nova matéria</h2>
+
+        <label for="nomeMateria">
+          Nome
         </label>
 
         <input
           type="text"
-          id="semestreFaculdade"
-          placeholder="Ex: 2026/2"
+          id="nomeMateria"
+          placeholder="Ex: Banco de Dados"
         >
-      </div>
 
-      <div class="acoes-modal-estudo">
-        <button id="salvarEstudo">
-          Criar
-        </button>
+        <div class="acoes-modal-estudo">
 
-        <button
-          id="cancelarEstudo"
-          class="btn-cancelar-estudo">
-          Cancelar
-        </button>
-      </div>
-    </div>
-  </div>
+          <button id="salvarMateria">
+            Salvar
+          </button>
 
-  <!-- MODAL NOVA MATÉRIA -->
-  <div id="modalMateria" class="modal-estudo">
-    <div class="modal-estudo-caixa">
-      <h2>Nova matéria</h2>
-
-      <label for="nomeMateria">
-        Nome
-      </label>
-
-      <input
-        type="text"
-        id="nomeMateria"
-        placeholder="Ex: Banco de Dados"
-      >
-
-      <div class="acoes-modal-estudo">
-
-        <button id="salvarMateria">
-          Salvar
-        </button>
-
-        <button
-          id="cancelarMateria"
-          class="btn-cancelar-estudo">
-          Cancelar
-        </button>
+          <button
+            id="cancelarMateria"
+            class="btn-cancelar-estudo">
+            Cancelar
+          </button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL NOVO CONTEÚDO -->
-  <div id="modalConteudo" class="modal-estudo">
-    <div class="modal-estudo-caixa">
-      <h2>Novo conteúdo</h2>
+    <!-- MODAL NOVO CONTEÚDO -->
+    <div id="modalConteudo" class="modal-estudo">
+      <div class="modal-estudo-caixa">
+        <h2>Novo conteúdo</h2>
 
-      <label for="nomeConteudo">
-        Nome
-      </label>
+        <label for="nomeConteudo">
+          Nome
+        </label>
 
-      <input
-        type="text"
-        id="nomeConteudo"
-        placeholder="Ex: Modelagem de Dados"
-      >
+        <input
+          type="text"
+          id="nomeConteudo"
+          placeholder="Ex: Modelagem de Dados"
+        >
 
-      <label for="statusConteudo">
-        Status
-      </label>
+        <label for="statusConteudo">
+          Status
+        </label>
 
-      <select id="statusConteudo">
-        <option value="nao_iniciado">
-          Não iniciado
-        </option>
+        <select id="statusConteudo">
+          <option value="nao_iniciado">
+            Não iniciado
+          </option>
 
-        <option value="em_andamento">
-          Em andamento
-        </option>
+          <option value="em_andamento">
+            Em andamento
+          </option>
 
-        <option value="concluido">
-          Concluído
-        </option>
-      </select>
+          <option value="concluido">
+            Concluído
+          </option>
+        </select>
+        
+        <div class="acoes-modal-estudo">
+          <button id="salvarConteudo">Salvar</button>
       
-      <div class="acoes-modal-estudo">
-        <button id="salvarConteudo">Salvar</button>
-    
-        <button id="excluirConteudo" class="btn-cancelar-estudo">
-          🗑️ Excluir
-        </button>
-    
-        <button id="cancelarConteudo" class="btn-cancelar-estudo">
-          Cancelar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL NOVA ATIVIDADE -->
-  <div id="modalAtividade" class="modal-estudo">
-    <div class="modal-estudo-caixa">
-      <h2>Nova atividade</h2>
-
-      <label for="nomeAtividade">
-        Nome
-      </label>
-
-      <input
-        type="text"
-        id="nomeAtividade"
-        placeholder="Ex: Prova de Banco de Dados"
-      >
-
-      <label for="dataAtividade">
-        Data
-      </label>
-
-      <input
-        type="date"
-        id="dataAtividade"
-      >
-
-      <label for="statusAtividade">
-        Status
-      </label>
-
-      <select id="statusAtividade">
-        <option value="pendente">
-          Pendente
-        </option>
-
-        <option value="concluida">
-          Concluída
-        </option>
-      </select>
-
-      <label for="dashboardAtividade">
-        Mostrar no Dashboard
-      </label>
-
-      <select id="dashboardAtividade">
-        <option value="sim">
-          Sim
-        </option>
-
-        <option value="nao">
-          Não
-        </option>
-      </select>
-
-      <div class="acoes-modal-estudo">
-        <button id="salvarAtividade">
-          Salvar
-        </button>
-
-        <button
-          id="excluirAtividade"
-          class="btn-cancelar-estudo"
-        >
-          🗑️ Excluir
-        </button>
-
-        <button
-          id="cancelarAtividade"
-          class="btn-cancelar-estudo"
-        >
-          Cancelar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ESTUDO A TARDE -->
-  <div class="atividade-estudo">
-    <strong>💻 Programação</strong>
-
-    <span id="tempoProgramacao">0 min</span>
-
-    <div class="botoes-tempo-estudo">
-      <button class="btn-tempo-estudo"
-        data-atividade="programacao" data-minutos="15">+15</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="programacao" data-minutos="30">+30</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="programacao" data-minutos="45">+45</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="programacao" data-minutos="60">+60</button>
-    </div>
-    <small>Meta diária: 60 minutos</small>
-  </div>
-
-  <div class="atividade-estudo">
-    <strong>⌨️ Digitação</strong>
-
-    <span id="tempoDigitacao">0 min</span>
-
-    <div class="botoes-tempo-estudo">
-      <button class="btn-tempo-estudo"
-        data-atividade="digitacao" data-minutos="5">+5</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="digitacao" data-minutos="10">+10</button>
-
-      <button class="btn-tempo-estudo"
-          data-atividade="digitacao" data-minutos="15">+15</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="digitacao" data-minutos="20">+20</button>
-    </div>
-    <small>Meta diária: 20 minutos</small>
-  </div>
-
-  <div class="atividade-estudo">
-    <strong>🐦 Inglês — Duolingo</strong>
-  
-    <span id="tempoIngles">0 min</span>
-  
-    <div class="botoes-tempo-estudo">
-      <button class="btn-tempo-estudo"
-        data-atividade="ingles" data-minutos="5">+5</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="ingles" data-minutos="10">+10</button>
-
-      <button class="btn-tempo-estudo"
-        data-atividade="ingles" data-minutos="15">+15</button>
-    </div>
-  
-    <small>Meta diária: 15 minutos</small>
-  </div>
-
-  <div class="resumo-estudos">
-    <strong>Tempo total:</strong>
-    <span id="tempoTotalEstudos">0 min</span>
-
-    <strong>Atividades concluídas:</strong>
-    <span id="totalAtividadesEstudos">0/3</span>
-  </div>
-</section>
-  
-<!-- ========================= -->
-<!-- MÓDULO DE LEITURA -->
-<!-- ========================= -->
-  <section id="telaLeitura" class="tela-modulo">
-    <div class="modulo-cabecalho">
-      <h2>📖 Leitura</h2>
-      <p>
-        Acompanhe seus livros e seu progresso de leitura.
-      </p>
-    </div>
-  
-    <!-- LIVRO ATUAL -->
-    <div class="bloco-leitura">
-      <div class="titulo-bloco-leitura">
-        <h3>📖 Livro atual</h3>
-      </div>
-  
-      <div id="livroAtualLeitura">
-        <p class="estado-vazio-leitura">
-          Nenhum livro em andamento.
-        </p>
-      </div>
-    </div>
-  
-    <!-- MEUS LIVROS -->
-    <div class="bloco-leitura">
-      <div class="titulo-bloco-leitura">
-        <h3>📚 Meus livros</h3>
-      </div>
-  
-      <div id="listaLivrosLeitura">
-        <p class="estado-vazio-leitura">
-          Nenhum livro cadastrado.
-        </p>
-      </div>
-  
-      <div class="acoes-leitura">
-        <button
-          id="btnNovoLivroLeitura"
-          class="btn-novo-livro-leitura"
-        >
-          + Novo livro
-        </button>
-      </div>
-    </div>
-  
-    <!-- HISTÓRICO DE LEITURA -->
-    <div class="bloco-leitura">
-        <div class="titulo-bloco-leitura">
-          <h3>📈 Histórico de leitura</h3>
+          <button id="excluirConteudo" class="btn-cancelar-estudo">
+            🗑️ Excluir
+          </button>
+      
+          <button id="cancelarConteudo" class="btn-cancelar-estudo">
+            Cancelar
+          </button>
         </div>
-    
-        <div id="historicoLeitura">
-          <p class="estado-vazio-leitura">
-            Nenhum registro de leitura.
-          </p>
+      </div>
+    </div>
+
+    <!-- MODAL NOVA ATIVIDADE -->
+    <div id="modalAtividade" class="modal-estudo">
+      <div class="modal-estudo-caixa">
+        <h2>Nova atividade</h2>
+
+        <label for="nomeAtividade">
+          Nome
+        </label>
+
+        <input
+          type="text"
+          id="nomeAtividade"
+          placeholder="Ex: Prova de Banco de Dados"
+        >
+
+        <label for="dataAtividade">
+          Data
+        </label>
+
+        <input
+          type="date"
+          id="dataAtividade"
+        >
+
+        <label for="statusAtividade">
+          Status
+        </label>
+
+        <select id="statusAtividade">
+          <option value="pendente">
+            Pendente
+          </option>
+
+          <option value="concluida">
+            Concluída
+          </option>
+        </select>
+
+        <label for="dashboardAtividade">
+          Mostrar no Dashboard
+        </label>
+
+        <select id="dashboardAtividade">
+          <option value="sim">
+            Sim
+          </option>
+
+          <option value="nao">
+            Não
+          </option>
+        </select>
+
+        <div class="acoes-modal-estudo">
+          <button id="salvarAtividade">
+            Salvar
+          </button>
+
+          <button
+            id="excluirAtividade"
+            class="btn-cancelar-estudo"
+          >
+            🗑️ Excluir
+          </button>
+
+          <button
+            id="cancelarAtividade"
+            class="btn-cancelar-estudo"
+          >
+            Cancelar
+          </button>
         </div>
+      </div>
+    </div>
+
+    <!-- ESTUDO A TARDE -->
+    <div class="atividade-estudo">
+      <strong>💻 Programação</strong>
+
+      <span id="tempoProgramacao">0 min</span>
+
+      <div class="botoes-tempo-estudo">
+        <button class="btn-tempo-estudo"
+          data-atividade="programacao" data-minutos="15">+15</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="programacao" data-minutos="30">+30</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="programacao" data-minutos="45">+45</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="programacao" data-minutos="60">+60</button>
+      </div>
+      <small>Meta diária: 60 minutos</small>
+    </div>
+
+    <div class="atividade-estudo">
+      <strong>⌨️ Digitação</strong>
+
+      <span id="tempoDigitacao">0 min</span>
+
+      <div class="botoes-tempo-estudo">
+        <button class="btn-tempo-estudo"
+          data-atividade="digitacao" data-minutos="5">+5</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="digitacao" data-minutos="10">+10</button>
+
+        <button class="btn-tempo-estudo"
+            data-atividade="digitacao" data-minutos="15">+15</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="digitacao" data-minutos="20">+20</button>
+      </div>
+      <small>Meta diária: 20 minutos</small>
+    </div>
+
+    <div class="atividade-estudo">
+      <strong>🐦 Inglês — Duolingo</strong>
+    
+      <span id="tempoIngles">0 min</span>
+    
+      <div class="botoes-tempo-estudo">
+        <button class="btn-tempo-estudo"
+          data-atividade="ingles" data-minutos="5">+5</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="ingles" data-minutos="10">+10</button>
+
+        <button class="btn-tempo-estudo"
+          data-atividade="ingles" data-minutos="15">+15</button>
+      </div>
+    
+      <small>Meta diária: 15 minutos</small>
+    </div>
+
+    <div class="resumo-estudos">
+      <strong>Tempo total:</strong>
+      <span id="tempoTotalEstudos">0 min</span>
+
+      <strong>Atividades concluídas:</strong>
+      <span id="totalAtividadesEstudos">0/3</span>
     </div>
   </section>
+    
+  <!-- ========================= -->
+  <!-- MÓDULO DE LEITURA -->
+  <!-- ========================= -->
+    <section id="telaLeitura" class="tela-modulo">
+      <div class="modulo-cabecalho">
+        <h2>📖 Leitura</h2>
+        <p>
+          Acompanhe seus livros e seu progresso de leitura.
+        </p>
+      </div>
+    
+      <!-- LIVRO ATUAL -->
+      <div class="bloco-leitura">
+        <div class="titulo-bloco-leitura">
+          <h3>📖 Livro atual</h3>
+        </div>
+    
+        <div id="livroAtualLeitura">
+          <p class="estado-vazio-leitura">
+            Nenhum livro em andamento.
+          </p>
+        </div>
+      </div>
+    
+      <!-- MEUS LIVROS -->
+      <div class="bloco-leitura">
+        <div class="titulo-bloco-leitura">
+          <h3>📚 Meus livros</h3>
+        </div>
+    
+        <div id="listaLivrosLeitura">
+          <p class="estado-vazio-leitura">
+            Nenhum livro cadastrado.
+          </p>
+        </div>
+    
+        <div class="acoes-leitura">
+          <button
+            id="btnNovoLivroLeitura"
+            class="btn-novo-livro-leitura"
+          >
+            + Novo livro
+          </button>
+        </div>
+      </div>
+    
+      <!-- HISTÓRICO DE LEITURA -->
+      <div class="bloco-leitura">
+          <div class="titulo-bloco-leitura">
+            <h3>📈 Histórico de leitura</h3>
+          </div>
+      
+          <div id="historicoLeitura">
+            <p class="estado-vazio-leitura">
+              Nenhum registro de leitura.
+            </p>
+          </div>
+      </div>
+    </section>
 
   <!-- MODAL NOVO LIVRO -->
   <div
@@ -1464,936 +1450,864 @@
     </div>
   </div>
 
-<!-- ========================= -->
-<!-- MÓDULO DE SAÚDE MENTAL -->
-<!-- ========================= -->
-<section id="telaSaudeMental" class="tela-modulo">
-  <div class="modulo-cabecalho">
-    <h2>🧠 Saúde Mental</h2>
-    <p>
-      Acompanhe seu bem-estar e seu estado emocional.
-    </p>
-  </div>
-</section>
-
-<!-- ========================= -->
-<!-- MÓDULO DE TREINO -->
-<!-- ========================= -->
-<section id="telaTreino" class="tela-modulo">
-  <div class="modulo-cabecalho">
-    <h2>🏋️ Treino</h2>
-    <p>Organize e acompanhe seus treinos.</p>
-  </div>
-  
-  <div id="listaTreinos">
-    <div class="card-treino" data-treino="push">
-      <h3>Push</h3>
-      <p>Peito, Ombros e Tríceps</p>
+  <!-- ========================= -->
+  <!-- MÓDULO DE SAÚDE MENTAL -->
+  <!-- ========================= -->
+  <section id="telaSaudeMental" class="tela-modulo">
+    <div class="modulo-cabecalho">
+      <h2>🧠 Saúde Mental</h2>
+      <p>
+        Acompanhe seu bem-estar e seu estado emocional.
+      </p>
     </div>
+  </section>
 
-    <div class="card-treino" data-treino="pull">
-      <h3>Pull</h3>
-      <p>Costas e Bíceps</p>
+  <!-- ========================= -->
+  <!-- MÓDULO DE TREINO -->
+  <!-- ========================= -->
+  <section id="telaTreino" class="tela-modulo">
+    <div class="modulo-cabecalho">
+      <h2>🏋️ Treino</h2>
+      <p>Organize e acompanhe seus treinos.</p>
     </div>
+    
+    <div id="listaTreinos">
+      <div class="card-treino" data-treino="push">
+        <h3>Push</h3>
+        <p>Peito, Ombros e Tríceps</p>
+      </div>
 
-    <div class="card-treino" data-treino="lowerA">
-      <h3>Lower A</h3>
-      <p>Quadríceps</p>
-    </div>
+      <div class="card-treino" data-treino="pull">
+        <h3>Pull</h3>
+        <p>Costas e Bíceps</p>
+      </div>
 
-    <div class="card-treino" data-treino="upper">
-      <h3>Upper</h3>
-      <p>Parte superior completa</p>
-    </div>
+      <div class="card-treino" data-treino="lowerA">
+        <h3>Lower A</h3>
+        <p>Quadríceps</p>
+      </div>
 
-    <div class="card-treino" data-treino="lowerB">
-      <h3>Lower B</h3>
-      <p>Posterior</p>
+      <div class="card-treino" data-treino="upper">
+        <h3>Upper</h3>
+        <p>Parte superior completa</p>
+      </div>
+
+      <div class="card-treino" data-treino="lowerB">
+        <h3>Lower B</h3>
+        <p>Posterior</p>
+      </div>
     </div>
-  </div>
-  
-  <!-- MODO DE TREINO -->
-  <div id="fichaTreino" class="ficha-treino">
-    <div class="ficha-treino-caixa">
-      <div class="ficha-treino-cabecalho">
-        <button id="voltarListaTreinos">
+    
+    <!-- MODO DE TREINO -->
+    <div id="fichaTreino" class="ficha-treino">
+      <div class="ficha-treino-caixa">
+        <div class="ficha-treino-cabecalho">
+          <button id="voltarListaTreinos">
+            ← Voltar
+          </button>
+          
+          <div>
+            <h2 id="nomeFichaTreino">
+              Push
+            </h2>
+            <p id="descricaoFichaTreino">
+              Peito, Ombros e Tríceps
+            </p>
+          </div>
+        </div>
+
+        <div id="conteudoFichaTreino">
+          <!-- Os exercícios serão gerados pelo JavaScript -->
+        </div>
+
+        <div id="acoesFichaTreino" style="display: none; gap: 10px; margin-top: 16px;">
+          <button id="btnSalvarFicha" type="button">
+            💾 Salvar alterações
+          </button>
+        
+          <button id="btnCancelarEdicaoFicha" type="button">
+            Cancelar edição
+          </button>
+        </div>
+      </div>
+    </div>
+      
+    <div id="modoTreino" class="modo-treino">
+      <div class="modo-treino-cabecalho">
+        <button id="voltarTreinos">
           ← Voltar
         </button>
+
+        <div>
+          <h2 id="nomeTreinoAtivo">Push</h2>
+          <p id="dataTreinoAtivo"></p>
+        </div>
+      </div>
+
+      <div class="progresso-treino">
+        <span id="progressoTreinoTexto">
+          0/7 exercícios
+        </span>
+
+        <div class="barra-progresso-treino">
+          <div id="barraProgressoTreino"></div>
+        </div>
         
-        <div>
-          <h2 id="nomeFichaTreino">
-            Push
-          </h2>
-          <p id="descricaoFichaTreino">
-            Peito, Ombros e Tríceps
-          </p>
-        </div>
       </div>
 
-      <div id="conteudoFichaTreino">
-        <!-- Os exercícios serão gerados pelo JavaScript -->
-      </div>
+      <div id="listaExerciciosTreino">
+        <div class="exercicio-treino ativo">
+          <div class="cabecalho-exercicio">
+            <div>
+              <span class="status-exercicio">◐</span>
 
-      <div id="acoesFichaTreino" style="display: none; gap: 10px; margin-top: 16px;">
-        <button id="btnSalvarFicha" type="button">
-          💾 Salvar alterações
-        </button>
-      
-        <button id="btnCancelarEdicaoFicha" type="button">
-          Cancelar edição
-        </button>
-      </div>
-    </div>
-  </div>
-    
-  <div id="modoTreino" class="modo-treino">
-    <div class="modo-treino-cabecalho">
-      <button id="voltarTreinos">
-        ← Voltar
-      </button>
-
-      <div>
-        <h2 id="nomeTreinoAtivo">Push</h2>
-        <p id="dataTreinoAtivo"></p>
-      </div>
-    </div>
-
-    <div class="progresso-treino">
-      <span id="progressoTreinoTexto">
-        0/7 exercícios
-      </span>
-
-      <div class="barra-progresso-treino">
-        <div id="barraProgressoTreino"></div>
-      </div>
-      
-    </div>
-
-    <div id="listaExerciciosTreino">
-      <div class="exercicio-treino ativo">
-        <div class="cabecalho-exercicio">
-          <div>
-            <span class="status-exercicio">◐</span>
-
-            <strong>
-              Supino reto com halter
-            </strong>
-          </div>
-        </div>
-
-        <p class="planejado-exercicio">
-          Planejado: 4 × 6–8
-        </p>
-
-        <p class="ultimo-treino">
-          Último: 16 kg · 8/8/7/6
-        </p>
-
-        <div class="area-series">
-
-          <div class="serie">
-            <span>Série 1</span>
-            <span>16 kg × 8 reps</span>
+              <strong>
+                Supino reto com halter
+              </strong>
+            </div>
           </div>
 
-          <div class="serie">
-            <span>Série 2</span>
-            <span>16 kg × 8 reps</span>
+          <p class="planejado-exercicio">
+            Planejado: 4 × 6–8
+          </p>
+
+          <p class="ultimo-treino">
+            Último: 16 kg · 8/8/7/6
+          </p>
+
+          <div class="area-series">
+
+            <div class="serie">
+              <span>Série 1</span>
+              <span>16 kg × 8 reps</span>
+            </div>
+
+            <div class="serie">
+              <span>Série 2</span>
+              <span>16 kg × 8 reps</span>
+            </div>
+
+            <div class="serie">
+              <span>Série 3</span>
+              <span>18 kg × 7 reps</span>
+            </div>
+
+            <div class="serie">
+              <span>Série 4</span>
+              <span>18 kg × 6 reps</span>
+            </div>
+
           </div>
 
-          <div class="serie">
-            <span>Série 3</span>
-            <span>18 kg × 7 reps</span>
+          <button class="btn-concluir-exercicio">
+              ✓ Concluir exercício
+          </button>
+
+        </div>
+
+        <div class="exercicio-treino bloqueado">
+          <div class="cabecalho-exercicio">
+            <div>
+              <span class="status-exercicio">🔒</span>
+
+              <strong>
+                Supino inclinado com halteres
+              </strong>
+            </div>
           </div>
 
-          <div class="serie">
-            <span>Série 4</span>
-            <span>18 kg × 6 reps</span>
+          <p class="planejado-exercicio">
+            Planejado: 3 × 8–10
+          </p>
+
+          <p class="aguardando-exercicio">
+            Aguardando exercício anterior
+          </p>
+
+        </div>
+
+        <div class="exercicio-treino bloqueado">
+          <div class="cabecalho-exercicio">
+            <div>
+              <span class="status-exercicio">🔒</span>
+
+              <strong>
+                Crucifixo unilateral na polia
+              </strong>
+            </div>
           </div>
 
-        </div>
-
-        <button class="btn-concluir-exercicio">
-            ✓ Concluir exercício
-        </button>
-
-      </div>
-
-      <div class="exercicio-treino bloqueado">
-        <div class="cabecalho-exercicio">
-          <div>
-            <span class="status-exercicio">🔒</span>
-
-            <strong>
-              Supino inclinado com halteres
-            </strong>
-          </div>
-        </div>
-
-        <p class="planejado-exercicio">
-          Planejado: 3 × 8–10
-        </p>
-
-        <p class="aguardando-exercicio">
-          Aguardando exercício anterior
-        </p>
-
-      </div>
-
-      <div class="exercicio-treino bloqueado">
-        <div class="cabecalho-exercicio">
-          <div>
-            <span class="status-exercicio">🔒</span>
-
-            <strong>
-              Crucifixo unilateral na polia
-            </strong>
-          </div>
-        </div>
-
-        <p class="planejado-exercicio">
-          Planejado: 3 × 12–15
-        </p>
-
-        <p class="aguardando-exercicio">
-          Aguardando exercício anterior
-        </p>
-
-      </div>
-
-      <button id="finalizarTreino" class="btn-finalizar-treino">
-        🏁 Finalizar treino
-      </button>
-    </div>
-  </div>
-</section>
-
-  <!-- AQUI ENTRA O MODAL DO TREINO -->
-  <div id="modalTreino" class="modal-treino">
-    <div class="modal-treino-caixa">
-      <h2 id="modalNomeTreino">Push</h2>
-      <p>
-          O que você deseja fazer?
-      </p>
-      <button id="btnVisualizarFicha">
-          Visualizar ficha
-      </button>
-
-      <button id="btnEditarFicha">
-          Editar ficha
-      </button>
-
-      <button id="btnIniciarTreino">
-          Iniciar treino
-      </button>
-
-      <button id="btnCancelarTreino" class="btn-cancelar-treino">
-          Cancelar
-      </button>
-    </div>
-  </div>
-
-<!-- ========================= -->
-<!-- MÓDULO DE ALIMENTAÇÃO -->
-<!-- ========================= -->
-  <section id="telaAlimentacao" class="tela-modulo">
-    <div class="modulo-cabecalho">
-      <h2>🍽️ Alimentação</h2>
-      <p>Organize suas refeições do dia.</p>
-    </div>
-  
-    <div class="refeicoes">
-      <div class="card-refeicao" data-refeicao="cafe">
-        <span class="icone-refeicao">🍳</span>
-        <div>
-          <h3>Café da manhã</h3>
-          <p id="resumoCafe">
-            Comece o dia com uma boa refeição.
+          <p class="planejado-exercicio">
+            Planejado: 3 × 12–15
           </p>
-          <div id="listaCafe" class="lista-alimentos"></div>
-        </div>
-      </div>
-  
-      <div class="card-refeicao" data-refeicao="lanche">
-        <span class="icone-refeicao">🍌</span>
-        <div>
-          <h3>Lanche da manhã</h3>
-          <p id="resumoLanche">
-              Uma opção rápida para o meio da manhã.
+
+          <p class="aguardando-exercicio">
+            Aguardando exercício anterior
           </p>
-          <div id="listaLanche" class="lista-alimentos"></div>
+
         </div>
-      </div>
-  
-      <div class="card-refeicao" data-refeicao="almoco">
-        <span class="icone-refeicao">🍛</span>
-        <div>
-          <h3>Almoço</h3>
-          <p id="resumoAlmoco">
-            Registre sua principal refeição do dia.
-          </p>
-          <div id="listaAlmoco" class="lista-alimentos"></div>
-        </div>
-      </div>
-  
-      <div class="card-refeicao" data-refeicao="pre_treino">
-        <span class="icone-refeicao">🥪</span>
-        <div>
-          <h3>Pré-treino</h3>
-          <p id="resumoPreTreino">
-            Energia para o seu treino.
-          </p>
-          <div id="listaPreTreino" class="lista-alimentos"></div>
-        </div>
-      </div>
-  
-      <div class="card-refeicao" data-refeicao="jantar">
-        <span class="icone-refeicao">🍽️</span>
-        <div>
-          <h3>Jantar</h3>
-          <p id="resumoJantar">
-            Registre sua refeição da noite.
-          </p>
-          <div id="listaJantar" class="lista-alimentos"></div>
-        </div>
-      </div>
-  
-      <div class="card-refeicao" data-refeicao="ceia">
-        <span class="icone-refeicao">🌙</span>
-        <div>
-          <h3>Ceia</h3>
-          <p id="resumoCeia">
-            Uma opção antes de dormir, se necessário.
-          </p>
-          <div id="listaCeia" class="lista-alimentos"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- CONTROLE DE HIDRATAÇÃO -->
-    <div id="blocoAgua" class="bloco-agua">
-      <div class="cabecalho-agua">
-        <span class="icone-agua">💧</span>
-        <div>
-          <h3>Minha hidratação</h3>
-          <p>Acompanhe sua água ao longo do dia.</p>
-        </div>
-      </div>
-
-      <div class="resumo-agua">
-        <strong id="totalAgua">0 ml</strong>
-        <span id="metaAguaTexto">de 2.000 ml</span>
-      </div>
-
-      <div
-        class="barra-progresso-agua"
-        role="progressbar"
-        aria-label="Progresso de hidratação"
-        aria-valuemin="0"
-        aria-valuemax="2000"
-        aria-valuenow="0"
-        id="progressoAgua"
-      >
-        <div id="barraAgua" class="barra-agua-preenchimento"></div>
-      </div>
-
-      <p id="percentualAgua" class="percentual-agua">0% da meta</p>
-
-      <p class="titulo-adicionar-agua">Adicionar água</p>
-
-      <div class="botoes-agua">
-        <button type="button" class="btn-adicionar-agua" data-ml="200">
-          💧 +200 ml
-        </button>
-
-        <button type="button" class="btn-adicionar-agua" data-ml="350">
-          💧 +350 ml
-        </button>
-
-        <button type="button" class="btn-adicionar-agua" data-ml="500">
-          💧 +500 ml
-        </button>
-      </div>
-
-      <p id="mensagemAgua" class="mensagem-agua">
-        Vamos começar a cuidar da sua hidratação!
-      </p>
-
-      <button type="button" id="btnDesfazerAgua" class="btn-desfazer-agua" hidden>
-        Desfazer última adição
-      </button>
-    </div>
-  
-    <div id="modalRefeicao" class="modal-refeicao">
-      <div id="formularioRefeicao" class="formulario-refeicao">
-        <h3 id="tituloRefeicao">Café da manhã</h3>
-        <label for="comidaRefeicao">
-          O que você comeu?
-        </label>
-        <input
-          type="text"
-          id="comidaRefeicao"
-          placeholder="Ex: 1 ovo"
-        >
-        <div id="listaAlimentosRefeicao"></div>
-        <button id="adicionarAlimento">
-          + Adicionar alimento
-        </button>
-        <button id="salvarRefeicao">
-          Salvar refeição
-        </button>
-        <button id="cancelarRefeicao" class="btn-cancelar-refeicao">
-          Cancelar
+        <button id="finalizarTreino" class="btn-finalizar-treino">
+          🏁 Finalizar treino
         </button>
       </div>
     </div>
   </section>
-  
-<!-- ========================= -->
-<!-- MODULO DE FINANÇAS (TELA) -->
-<!-- ========================= -->
-<section id="telaFinancas" class="tela-modulo">
-  <div class="modulo-cabecalho">
-    <h2>💰 Finanças</h2>
-    <p>
-      Organize suas entradas e saídas.
-    </p>
-  </div>
+
+    <!-- AQUI ENTRA O MODAL DO TREINO -->
+    <div id="modalTreino" class="modal-treino">
+      <div class="modal-treino-caixa">
+        <h2 id="modalNomeTreino">Push</h2>
+        <p>
+            O que você deseja fazer?
+        </p>
+        <button id="btnVisualizarFicha">
+            Visualizar ficha
+        </button>
+
+        <button id="btnEditarFicha">
+            Editar ficha
+        </button>
+
+        <button id="btnIniciarTreino">
+            Iniciar treino
+        </button>
+
+        <button id="btnCancelarTreino" class="btn-cancelar-treino">
+            Cancelar
+        </button>
+      </div>
+    </div>
+
+  <!-- ========================= -->
+  <!-- MÓDULO DE ALIMENTAÇÃO -->
+  <!-- ========================= -->
+    <section id="telaAlimentacao" class="tela-modulo">
+      <div class="modulo-cabecalho">
+        <h2>🍽️ Alimentação</h2>
+        <p>Organize suas refeições do dia.</p>
+      </div>
+    
+      <div class="refeicoes">
+        <div class="card-refeicao" data-refeicao="cafe">
+          <span class="icone-refeicao">🍳</span>
+          <div>
+            <h3>Café da manhã</h3>
+            <p id="resumoCafe">
+              Comece o dia com uma boa refeição.
+            </p>
+            <div id="listaCafe" class="lista-alimentos"></div>
+          </div>
+        </div>
+    
+        <div class="card-refeicao" data-refeicao="lanche">
+          <span class="icone-refeicao">🍌</span>
+          <div>
+            <h3>Lanche da manhã</h3>
+            <p id="resumoLanche">
+                Uma opção rápida para o meio da manhã.
+            </p>
+            <div id="listaLanche" class="lista-alimentos"></div>
+          </div>
+        </div>
+    
+        <div class="card-refeicao" data-refeicao="almoco">
+          <span class="icone-refeicao">🍛</span>
+          <div>
+            <h3>Almoço</h3>
+            <p id="resumoAlmoco">
+              Registre sua principal refeição do dia.
+            </p>
+            <div id="listaAlmoco" class="lista-alimentos"></div>
+          </div>
+        </div>
+    
+        <div class="card-refeicao" data-refeicao="pre_treino">
+          <span class="icone-refeicao">🥪</span>
+          <div>
+            <h3>Pré-treino</h3>
+            <p id="resumoPreTreino">
+              Energia para o seu treino.
+            </p>
+            <div id="listaPreTreino" class="lista-alimentos"></div>
+          </div>
+        </div>
+    
+        <div class="card-refeicao" data-refeicao="jantar">
+          <span class="icone-refeicao">🍽️</span>
+          <div>
+            <h3>Jantar</h3>
+            <p id="resumoJantar">
+              Registre sua refeição da noite.
+            </p>
+            <div id="listaJantar" class="lista-alimentos"></div>
+          </div>
+        </div>
+    
+        <div class="card-refeicao" data-refeicao="ceia">
+          <span class="icone-refeicao">🌙</span>
+          <div>
+            <h3>Ceia</h3>
+            <p id="resumoCeia">
+              Uma opção antes de dormir, se necessário.
+            </p>
+            <div id="listaCeia" class="lista-alimentos"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLE DE HIDRATAÇÃO -->
+      <div id="blocoAgua" class="bloco-agua">
+        <div class="cabecalho-agua">
+          <span class="icone-agua">💧</span>
+          <div>
+            <h3>Minha hidratação</h3>
+            <p>Acompanhe sua água ao longo do dia.</p>
+          </div>
+        </div>
+
+        <div class="resumo-agua">
+          <strong id="totalAgua">0 ml</strong>
+          <span id="metaAguaTexto">de 2.000 ml</span>
+        </div>
+
+        <div
+          class="barra-progresso-agua"
+          role="progressbar"
+          aria-label="Progresso de hidratação"
+          aria-valuemin="0"
+          aria-valuemax="2000"
+          aria-valuenow="0"
+          id="progressoAgua"
+        >
+          <div id="barraAgua" class="barra-agua-preenchimento"></div>
+        </div>
+
+        <p id="percentualAgua" class="percentual-agua">0% da meta</p>
+
+        <p class="titulo-adicionar-agua">Adicionar água</p>
+
+        <div class="botoes-agua">
+          <button type="button" class="btn-adicionar-agua" data-ml="200">
+            💧 +200 ml
+          </button>
+
+          <button type="button" class="btn-adicionar-agua" data-ml="350">
+            💧 +350 ml
+          </button>
+
+          <button type="button" class="btn-adicionar-agua" data-ml="500">
+            💧 +500 ml
+          </button>
+        </div>
+
+        <p id="mensagemAgua" class="mensagem-agua">
+          Vamos começar a cuidar da sua hidratação!
+        </p>
+
+        <button type="button" id="btnDesfazerAgua" class="btn-desfazer-agua" hidden>
+          Desfazer última adição
+        </button>
+      </div>
+    
+      <div id="modalRefeicao" class="modal-refeicao">
+        <div id="formularioRefeicao" class="formulario-refeicao">
+          <h3 id="tituloRefeicao">Café da manhã</h3>
+          <label for="comidaRefeicao">
+            O que você comeu?
+          </label>
+          <input
+            type="text"
+            id="comidaRefeicao"
+            placeholder="Ex: 1 ovo"
+          >
+          <div id="listaAlimentosRefeicao"></div>
+          <button id="adicionarAlimento">
+            + Adicionar alimento
+          </button>
+          <button id="salvarRefeicao">
+            Salvar refeição
+          </button>
+          <button id="cancelarRefeicao" class="btn-cancelar-refeicao">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </section>
+    
+  <!-- ========================= -->
+  <!-- MÓDULO DE FINANÇAS (TELA) -->
+  <!-- ========================= -->
+  <section id="telaFinancas" class="tela-modulo">
+    <div class="modulo-cabecalho">
+      <h2>💰 Finanças</h2>
+      <p>Organize suas entradas e saídas.</p>
+    </div>
+
+    <!-- REFERÊNCIA DO MÊS -->
+    <div class="bloco-financeiro">
+      <div class="titulo-bloco-financeiro">
+        <button id="btnMesAnterior" type="button">❮</button>
+        <h3 id="mesReferencia">Dezembro 2026</h3>
+        <button id="btnProximoMes" type="button">❯</button>
+      </div>
+    </div>
 
     <!-- RESUMO FINANCEIRO -->
     <div class="resumo-financeiro">
       <div class="card-financeiro saldo">
-        <span class="icone-financeiro">
-          💰
-        </span>
+        <span class="icone-financeiro">💰</span>
         <div>
-          <small>
-            Saldo
-          </small>
-          <strong id="saldoFinanceiro">
-            R$ 0,00
-          </strong>
+          <small>Saldo</small>
+          <strong id="saldoFinanceiro">R$ 0,00</strong>
         </div>
       </div>
 
       <div class="card-financeiro entrada">
-        <span class="icone-financeiro">
-          🟢
-        </span>
+        <span class="icone-financeiro">🟢</span>
         <div>
-          <small>
-            Entradas
-          </small>
-          <strong id="totalEntradas">
-            R$ 0,00
-          </strong>
+          <small>Entradas</small>
+          <strong id="totalEntradas">R$ 0,00</strong>
         </div>
       </div>
 
       <div class="card-financeiro saida">
-        <span class="icone-financeiro">
-          🔴
-        </span>
+        <span class="icone-financeiro">🔴</span>
         <div>
-          <small>
-            Saídas
-          </small>
-          <strong id="totalSaidas">
-            R$ 0,00
-          </strong>
+          <small>Saídas</small>
+          <strong id="totalSaidas">R$ 0,00</strong>
         </div>
       </div>
+    </div>
 
+    <!-- PENDÊNCIAS -->
+    <div class="bloco-financeiro">
+      <div class="titulo-bloco-financeiro">
+        <h3>⚠️ Pendências</h3>
+        <span id="totalPendencias">0</span>
+      </div>
+
+      <div id="listaPendencias">
+        <p class="estado-vazio-financeiro">
+          Nenhuma conta pendente.
+        </p>
+      </div>
     </div>
 
     <!-- MOVIMENTAÇÕES -->
     <div class="bloco-financeiro">
       <div class="titulo-bloco-financeiro">
-        <h3>📅 Contas</h3>
+        <h3>📋 Movimentações do mês</h3>
       </div>
-    
-      <div class="resumo-contas">
-        <span id="contasAtrasadas">
-          🔴 0 atrasadas
-        </span>
-        <span id="contasPendentes">
-          🟡 0 pendentes
-        </span>
-        <span id="contasPagas">
-          🟢 0 pagas
-        </span>
-      </div>
-  
-      <div id="listaContas" class="lista-contas">
+
+      <div id="listaMovimentacoes" class="lista-transacoes">
         <p class="estado-vazio-financeiro">
-          Nenhuma conta cadastrada.
+          Nenhuma movimentação registrada.
         </p>
       </div>
-    
     </div>
-    
-    <button id="btnNovaConta" class="btn-nova-transacao">
-      + Nova conta
+
+    <!-- NOVA MOVIMENTAÇÃO -->
+    <button
+      id="btnNovaMovimentacao"
+      class="btn-nova-transacao"
+      type="button">
+      + Nova movimentação
     </button>
-    
-    <div id="modalConta" class="modal-transacao">
+
+    <!-- HISTÓRICO -->
+    <div class="bloco-financeiro">
+      <div class="titulo-bloco-financeiro">
+        <h3>🗂️ Histórico financeiro</h3>
+
+        <button id="btnHistoricoFinanceiro" type="button">
+          Ver histórico
+        </button>
+      </div>
+
+      <div id="areaHistoricoFinanceiro" style="display: none;">
+        <div id="listaHistoricoFinanceiro"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE MOVIMENTAÇÃO -->
+    <div id="modalMovimentacao" class="modal-transacao">
       <div class="modal-transacao-caixa">
-        <h2>Nova conta</h2>
-        
-        <label for="descricaoConta">
-          Descrição
-        </label>
-        
+        <h2>Nova movimentação</h2>
+
+        <label for="tipoMovimentacao">Tipo</label>
+        <select id="tipoMovimentacao">
+          <option value="entrada">🟢 Entrada</option>
+          <option value="saida">🔴 Saída</option>
+        </select>
+
+        <label for="descricaoMovimentacao">Descrição</label>
         <input
           type="text"
-          id="descricaoConta"
-          placeholder="Ex: Internet"
-        >
-        <label for="valorConta">
-          Valor
-        </label>
-        
+          id="descricaoMovimentacao"
+          placeholder="Ex.: Salário, aluguel, internet">
+
+        <label for="valorMovimentacao">Valor (R$)</label>
         <input
           type="number"
-          id="valorConta"
+          id="valorMovimentacao"
           placeholder="0,00"
           step="0.01"
-          min="0"
-        >
-        
-        <label for="categoriaConta">
-          Categoria
-        </label>
-        
-        <select id="categoriaConta">
+          min="0">
+
+        <label for="categoriaMovimentacao">Categoria</label>
+        <select id="categoriaMovimentacao">
+          <option value="Trabalho">💼 Trabalho</option>
           <option value="Alimentação">🍽️ Alimentação</option>
           <option value="Transporte">🛵 Transporte</option>
           <option value="Moradia">🏠 Moradia</option>
-          <option value="Lazer">🎮 Lazer </option>
+          <option value="Lazer">🎮 Lazer</option>
           <option value="Estudos">📚 Estudos</option>
           <option value="Saúde">🏥 Saúde</option>
-          <option value="Trabalho">💼 Trabalho</option>
           <option value="Internet">🛜 Internet</option>
-          <option value="Streamming/Music">📱 Streamming/Music</option>
-          <option value="Celular">📱 Assinatura do celular</option>
-          <option value="Cuidado">💈 Cuidado</option>
-          <option value="Cartão">💳 Cartão crédito/débito</option>
+          <option value="Streaming/Music">📱 Streaming/Music</option>
+          <option value="Celular">📱 Celular</option>
+          <option value="Cuidado">💈 Cuidados pessoais</option>
+          <option value="Cartão">💳 Cartão</option>
           <option value="Outros">📦 Outros</option>
         </select>
-  
-        <label for="vencimentoConta">Vencimento</label>
-        <input type="date" id="vencimentoConta">
 
-        <!-- ANOTAÇÃO DE COMPRA -->
-        <div id="areaComprasCartao" style="display: none;">
-          <h3>🧾 Anotação de compras</h3>
-        
-          <label for="descricaoCompraCartao">Descrição da compra</label>
-          <input
-            type="text"
-            id="descricaoCompraCartao"
-            placeholder="Ex.: Mercado"
-          >
-        
-          <label for="valorCompraCartao">Valor (R$)</label>
-          <input
-            type="number"
-            id="valorCompraCartao"
-            placeholder="0,00"
-            step="0.01"
-            min="0"
-          >
-        
-          <button type="button" id="btnAdicionarCompraCartao">
-            + Adicionar compra
-          </button>
-        
-          <div id="listaComprasCartao">
-            <p>Nenhuma compra adicionada.</p>
+        <label for="dataMovimentacao">Data</label>
+        <input type="date" id="dataMovimentacao">
+
+        <!-- OPÇÕES DE DESPESA -->
+        <div id="areaTipoDespesa" style="display: none;">
+          <label for="tipoDespesa">Tipo de despesa</label>
+
+          <select id="tipoDespesa">
+            <option value="unica">Somente este mês</option>
+            <option value="mensal">Mensal (recorrente)</option>
+            <option value="parcelada">Parcelada</option>
+          </select>
+
+          <div id="areaParcelamento" style="display: none;">
+            <label for="quantidadeParcelas">
+              Quantidade de parcelas
+            </label>
+
+            <input
+              type="number"
+              id="quantidadeParcelas"
+              min="2"
+              step="1"
+              placeholder="Ex.: 10">
           </div>
-        
-          <div id="totalComprasCartao">
-            Total das compras: R$ 0,00
-          </div>
+
+          <label for="vencimentoMovimentacao">
+            Vencimento
+          </label>
+
+          <input
+            type="date"
+            id="vencimentoMovimentacao">
+
+          <label class="checkbox-conta">
+            <input type="checkbox" id="pagaMovimentacao">
+            Conta já está paga
+          </label>
         </div>
-        
-         <!-- CHECKBOX CONTA PAGA -->
-        <label class="checkbox-conta">
-          <input type="checkbox" id="pagaConta">
-          Conta já está paga
-        </label>
 
-        <!-- BOTÃO SALVAR / CANCELAR -->
+        <!-- AÇÕES -->
         <div class="acoes-modal-financeiro">
-          <button 
-            id="salvarConta"
-            >
+
+          <button id="salvarMovimentacao" type="button">
             Salvar
           </button>
-          <button 
-            id="cancelarConta" 
+
+          <button
+            id="cancelarMovimentacao"
             class="btn-cancelar-financeiro"
-            >
+            type="button">
             Cancelar
           </button>
         </div>
       </div>
     </div>
-  
-    <div class="bloco-financeiro">
-        <div class="titulo-bloco-financeiro">
-            <h3>
-              📋 Movimentações
-            </h3>
-        </div>
+  </section>
 
-        <div
-            id="listaTransacoes"
-            class="lista-transacoes">
-            <p class="estado-vazio-financeiro">
-                Nenhuma movimentação registrada.
-            </p>
-        </div>
+  <!-- ========================= -->
+  <!-- MÓDULO DE METAS -->
+  <!-- ========================= -->
+  <section id="telaMetas" class="tela-modulo">
+    <div class="modulo-cabecalho">
+      <h2>🎯 Metas</h2>
+      <p>Defina, acompanhe e conquiste seus objetivos.</p>
     </div>
 
-    <!-- NOVA MOVIMENTAÇÃO -->
-    <button
-        id="btnNovaTransacao"
-        class="btn-nova-transacao">
+    <div class="metas-acoes">
+      <button id="btnNovaMeta" class="btn-principal">
+        + Nova meta
+      </button>
+    </div>
 
-        + Nova movimentação
-    </button>
+    <div id="listaMetas">
+      <!-- Metas serão carregadas aqui -->
+    </div>
 
-    <!-- MODAL NOVA TRANSAÇÃO -->
-    <div id="modalTransacao" class="modal-transacao">
-      <div class="modal-transacao-caixa">
-          <h2>Nova movimentação</h2>
+  </section>
 
-          <label for="tipoTransacao">Tipo</label>
+  <!-- MODAL NOVA META -->
+  <div id="modalNovaMeta" class="modal">
+    <div class="modal-conteudo">
+      <h2>🎯 Nova meta</h2>
 
-          <select id="tipoTransacao">
-            <option value="entrada">🟢 Entrada</option>
-            <option value="saida">🔴 Saída</option>
-          </select>
+      <label for="nomeMeta">Nome da meta</label>
+      <input
+        type="text"
+        id="nomeMeta"
+        placeholder="Ex: Ganhar 10 kg"
+      >
 
-          <label for="descricaoTransacao">Descrição</label>
-        
-          <input type="text" id="descricaoTransacao" placeholder="Ex: Mercado">
+      <label for="descricaoMeta">Descrição</label>
+      <textarea
+        id="descricaoMeta"
+        placeholder="Descreva o que você quer alcançar..."
+      >
+      </textarea>
 
-          <label for="valorTransacao">Valor</label>
-        
-          <input type="number" id="valorTransacao" placeholder="0,00" step="0.01" min="0">
+      <label for="tipoMeta">📊 Tipo de progresso</label>
 
-          <label for="categoriaTransacao">Categoria</label>
+      <select id="tipoMeta">
+        <option value="numero">
+          Número
+        </option>
 
-          <select id="categoriaTransacao">
-              <option value="Trabalho">💼 Trabalho</option>
-          </select>
+        <option value="porcentagem">
+          Porcentagem
+        </option>
 
+        <option value="etapas">
+          Etapas
+        </option>
 
-          <label for="dataTransacao">Data</label>
+        <option value="quantidade">
+          Quantidade
+        </option>
+      </select>
 
-          <input type="date" id="dataTransacao">
+      <!-- CAMPOS DE NÚMERO -->
+      <div id="camposNumeroMeta">
+        <label for="valorAtualMeta">
+          Valor atual
+        </label>
 
-          <div class="acoes-modal-financeiro">
-            <button 
-              id="salvarTransacao"
-              >
-              Salvar
-            </button>
-            
-            <button 
-              id="cancelarTransacao" 
-              class="btn-cancelar-financeiro"
-              >
-              Cancelar
-            </button>
-          </div>
+        <input
+          type="number"
+          id="valorAtualMeta"
+          step="0.01"
+          placeholder="Ex: 45.5"
+        >
 
+        <label for="valorObjetivoMeta">
+          Valor objetivo
+        </label>
+
+        <input
+          type="number"
+          id="valorObjetivoMeta"
+          step="0.01"
+          placeholder="Ex: 55.5"
+        >
+
+        <label for="unidadeMeta">
+          Unidade
+        </label>
+
+        <input
+          type="text"
+          id="unidadeMeta"
+          placeholder="Ex: kg, R$, horas..."
+        >
       </div>
 
-    </div>
+      <!-- CAMPO PORCENTAGEM -->
+      <div id="campoPorcentagemMeta" style="display: none;">
+        <label for="porcentagemMeta">
+          Progresso atual (%)
+        </label>
 
-</section>
+        <input
+          type="number"
+          id="porcentagemMeta"
+          min="0"
+          max="100"
+          placeholder="0"
+        >
+      </div>
 
-<!-- ========================= -->
-<!-- MÓDULO DE METAS -->
-<!-- ========================= -->
-<section id="telaMetas" class="tela-modulo">
-  <div class="modulo-cabecalho">
-    <h2>🎯 Metas</h2>
-    <p>Defina, acompanhe e conquiste seus objetivos.</p>
-  </div>
+      <!-- CAMPOS QUANTIDADE -->
+      <div id="camposQuantidadeMeta" style="display: none;">
+        <label for="quantidadeAtualMeta">
+          Quantidade atual
+        </label>
 
-  <div class="metas-acoes">
-    <button id="btnNovaMeta" class="btn-principal">
-      + Nova meta
-    </button>
-  </div>
+        <input
+          type="number"
+          id="quantidadeAtualMeta"
+          min="0"
+          placeholder="Ex: 4"
+        >
 
-  <div id="listaMetas">
-    <!-- Metas serão carregadas aqui -->
-  </div>
+        <label for="quantidadeObjetivoMeta">
+          Quantidade objetivo
+        </label>
 
-</section>
+        <input
+          type="number"
+          id="quantidadeObjetivoMeta"
+          min="1"
+          placeholder="Ex: 12"
+        >
 
-<!-- MODAL NOVA META -->
-<div id="modalNovaMeta" class="modal">
-  <div class="modal-conteudo">
-    <h2>🎯 Nova meta</h2>
+        <label for="unidadeQuantidadeMeta">
+          Unidade
+        </label>
 
-    <label for="nomeMeta">Nome da meta</label>
-    <input
-      type="text"
-      id="nomeMeta"
-      placeholder="Ex: Ganhar 10 kg"
-    >
+        <input
+          type="text"
+          id="unidadeQuantidadeMeta"
+          placeholder="Ex: livros, cursos..."
+        >
+      </div>
 
-    <label for="descricaoMeta">Descrição</label>
-    <textarea
-      id="descricaoMeta"
-      placeholder="Descreva o que você quer alcançar..."
-    >
-    </textarea>
-
-    <label for="tipoMeta">📊 Tipo de progresso</label>
-
-    <select id="tipoMeta">
-      <option value="numero">
-        Número
-      </option>
-
-      <option value="porcentagem">
-        Porcentagem
-      </option>
-
-      <option value="etapas">
-        Etapas
-      </option>
-
-      <option value="quantidade">
-        Quantidade
-      </option>
-    </select>
-
-    <!-- CAMPOS DE NÚMERO -->
-    <div id="camposNumeroMeta">
-      <label for="valorAtualMeta">
-        Valor atual
+      <!-- PRAZO -->
+      <label for="prazoMeta">
+        📅 Prazo
       </label>
 
       <input
-        type="number"
-        id="valorAtualMeta"
-        step="0.01"
-        placeholder="Ex: 45.5"
+        type="date"
+        id="prazoMeta"
       >
 
-      <label for="valorObjetivoMeta">
-        Valor objetivo
+      <!-- STATUS -->
+      <label for="statusMeta">
+          🟢 Status
       </label>
 
-      <input
-        type="number"
-        id="valorObjetivoMeta"
-        step="0.01"
-        placeholder="Ex: 55.5"
-      >
+      <select id="statusMeta">
+        <option value="andamento">
+          Em andamento
+        </option>
 
-      <label for="unidadeMeta">
-        Unidade
-      </label>
+        <option value="pausada">
+          Pausada
+        </option>
 
-      <input
-        type="text"
-        id="unidadeMeta"
-        placeholder="Ex: kg, R$, horas..."
-      >
-    </div>
+        <option value="concluida">
+          Concluída
+        </option>
 
-    <!-- CAMPO PORCENTAGEM -->
-    <div id="campoPorcentagemMeta" style="display: none;">
-      <label for="porcentagemMeta">
-        Progresso atual (%)
-      </label>
+        <option value="cancelada">
+          Cancelada
+        </option>
+      </select>
 
-      <input
-        type="number"
-        id="porcentagemMeta"
-        min="0"
-        max="100"
-        placeholder="0"
-      >
-    </div>
-
-    <!-- CAMPOS QUANTIDADE -->
-    <div id="camposQuantidadeMeta" style="display: none;">
-      <label for="quantidadeAtualMeta">
-        Quantidade atual
-      </label>
-
-      <input
-        type="number"
-        id="quantidadeAtualMeta"
-        min="0"
-        placeholder="Ex: 4"
-      >
-
-      <label for="quantidadeObjetivoMeta">
-        Quantidade objetivo
-      </label>
-
-      <input
-        type="number"
-        id="quantidadeObjetivoMeta"
-        min="1"
-        placeholder="Ex: 12"
-      >
-
-      <label for="unidadeQuantidadeMeta">
-        Unidade
-      </label>
-
-      <input
-        type="text"
-        id="unidadeQuantidadeMeta"
-        placeholder="Ex: livros, cursos..."
-      >
-    </div>
-
-    <!-- PRAZO -->
-    <label for="prazoMeta">
-      📅 Prazo
-    </label>
-
-    <input
-      type="date"
-      id="prazoMeta"
-    >
-
-    <!-- STATUS -->
-    <label for="statusMeta">
-        🟢 Status
-    </label>
-
-    <select id="statusMeta">
-      <option value="andamento">
-        Em andamento
-      </option>
-
-      <option value="pausada">
-        Pausada
-      </option>
-
-      <option value="concluida">
-        Concluída
-      </option>
-
-      <option value="cancelada">
-        Cancelada
-      </option>
-    </select>
-
-    <!-- ETAPAS -->
-    <label>
-        ☑️ Etapas
-    </label>
-
-    <div id="listaEtapasMeta"></div>
-
-    <button
-      type="button"
-      id="btnAdicionarEtapa"
-      class="btn-secundario"
-    >
-      + Adicionar etapa
-    </button>
-
-    <!-- RELACIONAMENTOS -->
-    <label>
-      🔗 Relacionar com
-    </label>
-
-    <div class="relacionamentos-meta">
+      <!-- ETAPAS -->
       <label>
-        <input type="checkbox" value="habitos">
-        Hábitos
+          ☑️ Etapas
       </label>
 
-      <label>
-        <input type="checkbox" value="treino">
-        Treino
-      </label>
+      <div id="listaEtapasMeta"></div>
 
-      <label>
-        <input type="checkbox" value="alimentacao">
-        Alimentação
-      </label>
-
-      <label>
-        <input type="checkbox" value="estudos">
-        Estudos
-      </label>
-
-      <label>
-        <input type="checkbox" value="trabalho">
-        Trabalho
-      </label>
-
-      <label>
-        <input type="checkbox" value="financas">
-        Finanças
-      </label>
-
-      <label>
-        <input type="checkbox" value="leitura">
-        Leitura
-      </label>
-    </div>
-
-    <!-- ANOTAÇÕES -->
-    <label for="anotacoesMeta">
-      📝 Anotações
-    </label>
-
-    <textarea
-      id="anotacoesMeta"
-      placeholder="Alguma observação sobre essa meta..."
-    ></textarea>
-
-
-    <div class="modal-acoes">
       <button
         type="button"
-        id="btnCancelarMeta"
+        id="btnAdicionarEtapa"
         class="btn-secundario"
       >
-        Cancelar
+        + Adicionar etapa
       </button>
 
-      <button
-        type="button"
-        id="btnCriarMeta"
-        class="btn-principal"
-      >
-        Criar meta
+      <!-- RELACIONAMENTOS -->
+      <label>
+        🔗 Relacionar com
+      </label>
+
+      <div class="relacionamentos-meta">
+        <label>
+          <input type="checkbox" value="habitos">
+          Hábitos
+        </label>
+
+        <label>
+          <input type="checkbox" value="treino">
+          Treino
+        </label>
+
+        <label>
+          <input type="checkbox" value="alimentacao">
+          Alimentação
+        </label>
+
+        <label>
+          <input type="checkbox" value="estudos">
+          Estudos
+        </label>
+
+        <label>
+          <input type="checkbox" value="trabalho">
+          Trabalho
+        </label>
+
+        <label>
+          <input type="checkbox" value="financas">
+          Finanças
+        </label>
+
+        <label>
+          <input type="checkbox" value="leitura">
+          Leitura
+        </label>
+      </div>
+
+      <!-- ANOTAÇÕES -->
+      <label for="anotacoesMeta">
+        📝 Anotações
+      </label>
+
+      <textarea
+        id="anotacoesMeta"
+        placeholder="Alguma observação sobre essa meta..."
+      ></textarea>
+
+
+      <div class="modal-acoes">
+        <button
+          type="button"
+          id="btnCancelarMeta"
+          class="btn-secundario"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          id="btnCriarMeta"
+          class="btn-principal"
+        >
+          Criar meta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FICHA DA META -->
+  <section id="fichaMeta" class="tela-modulo" style="display: none;">
+    <div class="ficha-meta-cabecalho">
+      <button id="btnVoltarMetas" class="btn-voltar">
+        ← Voltar
       </button>
-    </div>
-  </div>
-</div>
 
-<!-- FICHA DA META -->
-<section id="fichaMeta" class="tela-modulo" style="display: none;">
-  <div class="ficha-meta-cabecalho">
-    <button id="btnVoltarMetas" class="btn-voltar">
-      ← Voltar
-    </button>
-
-    <div id="fichaMetaConteudo">
-      <!-- Conteúdo preenchido pelo JavaScript -->
+      <div id="fichaMetaConteudo">
+        <!-- Conteúdo preenchido pelo JavaScript -->
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -2477,7 +2391,9 @@
     return opcao;
   }
 
-  const btnBackup = criarOpcao("💾 Fazer backup");
+  const btnBackup = criarOpcao("💾 Exportar backup");
+  const btnRestaurar = criarOpcao("📂 Restaurar backup");
+  const btnSincronizar = criarOpcao("🔄 Sincronizar dados");
   const btnConfiguracoes = criarOpcao("⚙️ Configurações");
   const btnSair = criarOpcao("🚪 Sair da conta");
 
@@ -2506,9 +2422,7 @@
   // ==========================================
   // BACKUP — FUNÇÃO ORIGINAL PRESERVADA
   // ==========================================
-
   btnBackup.addEventListener("click", async () => {
-
     alternarMenu(false);
 
     const dados = Object.fromEntries(
@@ -2637,6 +2551,8 @@
   });
 
   menu.appendChild(btnBackup);
+  menu.appendChild(btnRestaurar);
+  menu.appendChild(btnSincronizar);
   menu.appendChild(btnConfiguracoes);
   menu.appendChild(btnSair);
 
