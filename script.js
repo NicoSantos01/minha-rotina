@@ -6378,34 +6378,63 @@ document.querySelectorAll(
           : "";
 
       elemento.innerHTML = `
-        <div class="transacao-info">
-            <span class="transacao-descricao">${escaparHTML(item.descricao)}</span>
-            <span class="transacao-categoria">${escaparHTML(item.categoria)}</span>
-            <span class="transacao-data">${escaparHTML(formatarDataFinanceira(item.data))}${parcela}</span>
-            ${status
-              ? `<span class="status-conta">${status}</span>`
-              : ""}
-        </div>
+        ${item.tipo === "saida"
+          ? `<input
+            type="checkbox"
+            class="checkbox-pagar-movimentacao"
+            data-id="${item.id}"
+            ${item.paga ? "checked" : ""}
+            title="Marcar como paga">`
+          : ""}
 
-        <span class="transacao-valor">
-          ${item.tipo === "entrada" ? "+" : "-"}
-          ${formatarMoeda(item.valor)}
-        </span>
+        <div class="transacao-info">
+          <span class="transacao-descricao">
+            ${escaparHTML(item.descricao)}
+          </span>
+
+          <span class="transacao-categoria">
+            ${escaparHTML(item.categoria)}
+          </span>
+
+          <span class="transacao-data">
+            Venc.: ${escaparHTML(
+              formatarDataFinanceira(item.vencimento || item.data)
+            )}${parcela}
+            • ${formatarMoeda(item.valor)}
+          </span>
+
+          ${status
+            ? `<span class="status-conta">${status}</span>`
+            : ""}
+        </div>
 
         <div class="acoes-transacao">
-          ${item.tipo === "saida" && !item.paga
-            ? `<button
-                class="btn-pagar-movimentacao"
-                data-id="${item.id}"
-                title="Marcar como paga">
-                ✔️
-            </button>`
-            : ""}
+          <button
+            class="btn-menu-transacao"
+            data-id="${item.id}"
+            title="Mais opções"
+            type="button">
+            ⋮
+          </button>
 
-          <button class="btn-editar-movimentacao" data-id="${item.id}" title="Editar">✏️</button>
-          <button class="btn-excluir-movimentacao" data-id="${item.id}" title="Excluir">🗑️</button>
+          <div class="menu-opcoes-transacao" style="display: none;">
+            <button
+              class="btn-editar-movimentacao"
+              data-id="${item.id}"
+              type="button">
+              ✏️ Editar
+            </button>
+
+            <button
+              class="btn-excluir-movimentacao"
+              data-id="${item.id}"
+              type="button">
+              🗑️ Excluir
+            </button>
+          </div>
         </div>
       `;
+
       listaMovimentacoes.appendChild(elemento);
     });
 
@@ -6446,28 +6475,53 @@ document.querySelectorAll(
       });
     });
 
-    // MARCAR COMO PAGA
-    document.querySelectorAll(".btn-pagar-movimentacao").forEach(botao => {
-      botao.addEventListener("click", () => {
-        const id = Number(botao.dataset.id);
-        const item = movimentacoesFinanceiras.find(mov => mov.id === id);
-        if (!item) {
-          return;
-        }
-        const dividaId = item.dividaId;
-        item.paga = true;
 
-        // Atualizar também os registros históricos
-        // da mesma dívida transferida.
+    // MARCAR / DESMARCAR COMO PAGA
+    document.querySelectorAll(".checkbox-pagar-movimentacao").forEach(checkbox => {
+      checkbox.addEventListener("change", () => {
+        const id = Number(checkbox.dataset.id);
+
+        const item = movimentacoesFinanceiras.find(
+          mov => mov.id === id
+        );
+
+        if (!item) return;
+
+        const dividaId = item.dividaId;
+        item.paga = checkbox.checked;
+
+        // Atualizar os registros históricos da mesma dívida
         if (dividaId) {
           movimentacoesFinanceiras.forEach(mov => {
             if (mov.dividaId === dividaId) {
-              mov.paga = true;
+              mov.paga = checkbox.checked;
             }
           });
         }
+
         salvarDadosFinanceiros();
         renderizarFinancas();
+      });
+    });
+
+    // MENU DE OPÇÕES (TRÊS PONTINHOS)
+    document.querySelectorAll(".btn-menu-transacao").forEach(botao => {
+      botao.addEventListener("click", () => {
+        const menu = botao.parentElement.querySelector(
+          ".menu-opcoes-transacao"
+        );
+
+        const estavaAberto = menu.style.display === "block";
+
+        // Fechar todos os menus
+        document.querySelectorAll(".menu-opcoes-transacao").forEach(
+          outroMenu => {
+            outroMenu.style.display = "none";
+          }
+        );
+
+        // Abrir o menu selecionado
+        menu.style.display = estavaAberto ? "none" : "block";
       });
     });
   }
