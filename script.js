@@ -1532,13 +1532,11 @@ function atualizarSemana() {
 
 
         elemento.innerHTML = `
+          ${nomes[i]}
 
-            ${nomes[i]}
-
-            <span class="numero">
-                ${dia}
-            </span>
-
+          <span class="numero">
+              ${dia}
+          </span>
         `;
 
 
@@ -5089,11 +5087,8 @@ document.querySelectorAll(
         exercicios.forEach(
           exercicio => {
             const exercicioElemento = document.createElement("div");
-
             exercicioElemento.className = "exercicio-ficha";
-            
             exercicioElemento.dataset.exercicio = exercicio.nome;
-            
             exercicioElemento.innerHTML = `
               <strong>${exercicio.nome}</strong>
             
@@ -5826,782 +5821,787 @@ document.querySelectorAll(
 // MÓDULO DE FINANÇAS
 // ==========================================
 
-// DADOS PRINCIPAIS
-let movimentacoesFinanceiras = JSON.parse(localStorage.getItem("movimentacoesFinanceirasV2")) || [];
-let modelosFinanceiros = JSON.parse(localStorage.getItem("modelosFinanceirosV2")) || [];
-let mesFinanceiroAtual = (() => {
-  const hoje = new Date();
-  return `${hoje.getFullYear()}-${String(
-    hoje.getMonth() + 1
-  ).padStart(2, "0")}`;
-})();
-let movimentacaoEditando = null;
+  // DADOS PRINCIPAIS
+  let movimentacoesFinanceiras = JSON.parse(localStorage.getItem("movimentacoesFinanceirasV2")) || [];
+  let modelosFinanceiros = JSON.parse(localStorage.getItem("modelosFinanceirosV2")) || [];
+  let mesFinanceiroAtual = (() => {
+    const hoje = new Date();
+    return `${hoje.getFullYear()}-${String(
+      hoje.getMonth() + 1
+    ).padStart(2, "0")}`;
+  })();
+  let movimentacaoEditando = null;
 
-// ELEMENTOS HTML
-const btnNovaMovimentacao = document.getElementById("btnNovaMovimentacao");
-const modalMovimentacao = document.getElementById("modalMovimentacao");
-const tipoMovimentacao = document.getElementById("tipoMovimentacao");
-const descricaoMovimentacao = document.getElementById("descricaoMovimentacao");
-const valorMovimentacao = document.getElementById("valorMovimentacao");
-const categoriaMovimentacao = document.getElementById("categoriaMovimentacao");
-const dataMovimentacao = document.getElementById("dataMovimentacao");
-const areaTipoDespesa = document.getElementById("areaTipoDespesa");
-const tipoDespesa = document.getElementById("tipoDespesa");
-const areaParcelamento = document.getElementById("areaParcelamento");
-const quantidadeParcelas = document.getElementById("quantidadeParcelas");
-const vencimentoMovimentacao = document.getElementById("vencimentoMovimentacao");
-const pagaMovimentacao = document.getElementById("pagaMovimentacao");
-const listaMovimentacoes = document.getElementById("listaMovimentacoes");
-const listaPendencias = document.getElementById("listaPendencias");
-const listaHistoricoFinanceiro = document.getElementById("listaHistoricoFinanceiro");
-const areaHistoricoFinanceiro = document.getElementById("areaHistoricoFinanceiro");
+  // ELEMENTOS HTML
+  const btnNovaMovimentacao = document.getElementById("btnNovaMovimentacao");
+  const modalMovimentacao = document.getElementById("modalMovimentacao");
+  const tipoMovimentacao = document.getElementById("tipoMovimentacao");
+  const descricaoMovimentacao = document.getElementById("descricaoMovimentacao");
+  const valorMovimentacao = document.getElementById("valorMovimentacao");
+  const categoriaMovimentacao = document.getElementById("categoriaMovimentacao");
+  const dataMovimentacao = document.getElementById("dataMovimentacao");
+  const areaTipoDespesa = document.getElementById("areaTipoDespesa");
+  const tipoDespesa = document.getElementById("tipoDespesa");
+  const areaParcelamento = document.getElementById("areaParcelamento");
+  const quantidadeParcelas = document.getElementById("quantidadeParcelas");
+  const vencimentoMovimentacao = document.getElementById("vencimentoMovimentacao");
+  const pagaMovimentacao = document.getElementById("pagaMovimentacao");
+  const listaMovimentacoes = document.getElementById("listaMovimentacoes");
+  const listaPendencias = document.getElementById("listaPendencias");
+  const listaHistoricoFinanceiro = document.getElementById("listaHistoricoFinanceiro");
+  const areaHistoricoFinanceiro = document.getElementById("areaHistoricoFinanceiro");
 
-// FUNÇÕES AUXILIARES
-function salvarDadosFinanceiros() {
-  localStorage.setItem(
-    "movimentacoesFinanceirasV2",
-    JSON.stringify(movimentacoesFinanceiras)
-  );
-
-  localStorage.setItem(
-    "modelosFinanceirosV2",
-    JSON.stringify(modelosFinanceiros)
-  );
-}
-
-function obterDataHoje() {
-  const hoje = new Date();
-
-  const ano = hoje.getFullYear();
-  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-  const dia = String(hoje.getDate()).padStart(2, "0");
-
-  return `${ano}-${mes}-${dia}`;
-}
-
-function formatarMoeda(valor) {
-  return Number(valor).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
-}
-
-function escaparHTML(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[caractere]);
-}
-
-function proximoMes(mes) {
-  const [ano, numeroMes] = mes.split("-").map(Number);
-  const data = new Date(ano, numeroMes, 1);
-  return `${data.getFullYear()}-${String(
-    data.getMonth() + 1
-  ).padStart(2, "0")}`;
-}
-
-function formatarMes(mes) {
-  const [ano, numeroMes] = mes.split("-");
-  const data = new Date(
-    Number(ano),
-    Number(numeroMes) - 1,
-    1
-  );
-  return data.toLocaleDateString("pt-BR", {
-    month: "long",
-    year: "numeric"
-  });
-}
-
-function criarDataDoMes(mes, dia) {
-  const [ano, numeroMes] = mes.split("-").map(Number);
-
-  const ultimoDia = new Date(
-    ano,
-    numeroMes,
-    0
-  ).getDate();
-
-  const diaValido = Math.min(
-    Number(dia) || 1,
-    ultimoDia
-  );
-
-  return `${ano}-${String(numeroMes).padStart(2, "0")}-${String(
-    diaValido
-  ).padStart(2, "0")}`;
-}
-
-function gerarIdFinanceiro() {
-  return Date.now() + Math.floor(Math.random() * 100000);
-}
-
-// MIGRAR DADOS ANTIGOS
-function migrarDadosFinanceiros() {
-  if (localStorage.getItem("migracaoFinancasV2")) {
-    return;
-  }
-  const contasAntigas = JSON.parse(localStorage.getItem("contas")) || [];
-  const transacoesAntigas = JSON.parse(localStorage.getItem("transacoes")) || [];
-  const hoje = obterDataHoje();
-
-  // MIGRAR TRANSAÇÕES ANTIGAS
-  transacoesAntigas.forEach(transacao => {
-    const data = transacao.data || hoje;
-    movimentacoesFinanceiras.push({
-      id: transacao.id || gerarIdFinanceiro(),
-
-      tipo: transacao.tipo,
-      descricao: transacao.descricao,
-      valor: Number(transacao.valor) || 0,
-      categoria: transacao.categoria || "Outros",
-
-      data: data,
-      vencimento: transacao.tipo === "saida" ? data : "",
-
-      competencia: data.slice(0, 7),
-
-      paga: true,
-      tipoDespesa: "unica",
-
-      origem: "migracao"
-    });
-  });
-
-  // MIGRAR CONTAS ANTIGAS
-  contasAntigas.forEach(conta => {
-    const vencimento = conta.vencimento || hoje;
-
-    movimentacoesFinanceiras.push({
-      id: conta.id || gerarIdFinanceiro(),
-
-      tipo: "saida",
-
-      descricao: conta.descricao,
-      valor: Number(conta.valor) || 0,
-      categoria: conta.categoria || "Outros",
-
-      data: vencimento,
-      vencimento: vencimento,
-
-      competencia: vencimento.slice(0, 7),
-
-      paga: Boolean(conta.paga),
-
-      tipoDespesa: "unica",
-
-      dividaId: `legado-${conta.id || gerarIdFinanceiro()}`,
-
-      compras: Array.isArray(conta.compras)
-        ? conta.compras
-        : [],
-
-      origem: "migracao"
-    });
-  });
-
-  localStorage.setItem(
-    "migracaoFinancasV2",
-    "true"
-  );
-  salvarDadosFinanceiros();
-}
-
-// VIRADA DO MÊS
-function processarViradaMes() {
-  const mesAtual = obterDataHoje().slice(0, 7);
-
-  let ultimoMes = localStorage.getItem(
-    "ultimoMesProcessadoFinancas"
-  );
-
-  if (!ultimoMes) {
-    const mesesExistentes = movimentacoesFinanceiras
-      .map(item => item.competencia)
-      .filter(Boolean)
-      .sort();
-
-    ultimoMes = mesesExistentes.length > 0
-      ? mesesExistentes[0]
-      : mesAtual;
-  }
-
-  while (ultimoMes < mesAtual) {
-    const novoMes = proximoMes(ultimoMes);
-
-    // TRANSFERIR CONTAS NÃO PAGAS
-    const pendentes = movimentacoesFinanceiras.filter(item =>
-      item.tipo === "saida" &&
-      item.competencia === ultimoMes &&
-      !item.paga
+  // FUNÇÕES AUXILIARES
+  function salvarDadosFinanceiros() {
+    localStorage.setItem(
+      "movimentacoesFinanceirasV2",
+      JSON.stringify(movimentacoesFinanceiras)
     );
 
-    pendentes.forEach(conta => {
-      if (!conta.dividaId) {
-        conta.dividaId = `divida-${conta.id}`;
-      }
+    localStorage.setItem(
+      "modelosFinanceirosV2",
+      JSON.stringify(modelosFinanceiros)
+    );
+  }
 
-      const jaExiste = movimentacoesFinanceiras.some(item =>
-        item.competencia === novoMes &&
-        item.dividaId === conta.dividaId
-      );
+  function obterDataHoje() {
+    const hoje = new Date();
 
-      if (jaExiste) {
-        return;
-      }
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoje.getDate()).padStart(2, "0");
 
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  function formatarMoeda(valor) {
+    return Number(valor).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+  }
+
+  function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[caractere]);
+  }
+
+  function proximoMes(mes) {
+    const [ano, numeroMes] = mes.split("-").map(Number);
+    const data = new Date(ano, numeroMes, 1);
+    return `${data.getFullYear()}-${String(
+      data.getMonth() + 1
+    ).padStart(2, "0")}`;
+  }
+
+  function formatarMes(mes) {
+    const [ano, numeroMes] = mes.split("-");
+    const data = new Date(
+      Number(ano),
+      Number(numeroMes) - 1,
+      1
+    );
+    return data.toLocaleDateString("pt-BR", {
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  function criarDataDoMes(mes, dia) {
+    const [ano, numeroMes] = mes.split("-").map(Number);
+
+    const ultimoDia = new Date(
+      ano,
+      numeroMes,
+      0
+    ).getDate();
+    
+    const diaValido = Math.min(
+      Number(dia) || 1,
+      ultimoDia
+    );
+
+    return `${ano}-${String(numeroMes).padStart(2, "0")}-${String(
+      diaValido
+    ).padStart(2, "0")}`;
+  }
+
+  function gerarIdFinanceiro() {
+    return Date.now() + Math.floor(Math.random() * 100000);
+  }
+
+  function formatarDataFinanceira(data) {
+    if (!data) return "—";
+
+    const [ano, mes, dia] = data.split("-");
+
+    return `${dia}-${mes}-${ano}`;
+  }
+
+  // MIGRAR DADOS ANTIGOS
+  function migrarDadosFinanceiros() {
+    if (localStorage.getItem("migracaoFinancasV2")) {
+      return;
+    }
+    const contasAntigas = JSON.parse(localStorage.getItem("contas")) || [];
+    const transacoesAntigas = JSON.parse(localStorage.getItem("transacoes")) || [];
+    const hoje = obterDataHoje();
+
+    // MIGRAR TRANSAÇÕES ANTIGAS
+    transacoesAntigas.forEach(transacao => {
+      const data = transacao.data || hoje;
       movimentacoesFinanceiras.push({
-        ...conta,
-        id: gerarIdFinanceiro(),
-        competencia: novoMes,
-        paga: false,
-        origemCompetencia:
-          conta.origemCompetencia || conta.competencia,
-        origem: "transferida"
+        id: transacao.id || gerarIdFinanceiro(),
+
+        tipo: transacao.tipo,
+        descricao: transacao.descricao,
+        valor: Number(transacao.valor) || 0,
+        categoria: transacao.categoria || "Outros",
+
+        data: data,
+        vencimento: transacao.tipo === "saida" ? data : "",
+
+        competencia: data.slice(0, 7),
+
+        paga: true,
+        tipoDespesa: "unica",
+
+        origem: "migracao"
       });
     });
 
-    // GERAR CONTAS RECORRENTES E PARCELADAS
-    modelosFinanceiros.forEach(modelo => {
-      const jaFoiGerada = movimentacoesFinanceiras.some(item =>
-        item.recorrenciaId === modelo.id &&
-        item.competencia === novoMes
-      );
+    // MIGRAR CONTAS ANTIGAS
+    contasAntigas.forEach(conta => {
+      const vencimento = conta.vencimento || hoje;
 
-      if (jaFoiGerada) {
-        return;
-      }
-
-      if (!modelo.ativo || novoMes < modelo.inicio) {
-        return;
-      }
-
-      if (
-        modelo.tipoDespesa === "parcelada" &&
-        modelo.proximaParcela > modelo.quantidadeParcelas
-      ) {
-        return;
-      }
-
-      const vencimento = criarDataDoMes(
-        novoMes,
-        modelo.diaVencimento
-      );
-
-      const numeroParcela =
-        modelo.tipoDespesa === "parcelada"
-          ? modelo.proximaParcela
-          : null;
-
-      const novaMovimentacao = {
-        id: gerarIdFinanceiro(),
+      movimentacoesFinanceiras.push({
+        id: conta.id || gerarIdFinanceiro(),
 
         tipo: "saida",
 
-        descricao: modelo.descricao,
-        valor: modelo.valor,
-        categoria: modelo.categoria,
+        descricao: conta.descricao,
+        valor: Number(conta.valor) || 0,
+        categoria: conta.categoria || "Outros",
 
         data: vencimento,
         vencimento: vencimento,
 
-        competencia: novoMes,
+        competencia: vencimento.slice(0, 7),
 
-        paga: false,
+        paga: Boolean(conta.paga),
 
-        tipoDespesa: modelo.tipoDespesa,
+        tipoDespesa: "unica",
 
-        recorrenciaId: modelo.id,
+        dividaId: `legado-${conta.id || gerarIdFinanceiro()}`,
 
-        dividaId: `modelo-${modelo.id}-${novoMes}`,
+        compras: Array.isArray(conta.compras)
+          ? conta.compras
+          : [],
 
-        parcelaAtual: numeroParcela,
-        quantidadeParcelas: modelo.quantidadeParcelas || null
-      };
-
-      movimentacoesFinanceiras.push(
-        novaMovimentacao
-      );
-
-      if (modelo.tipoDespesa === "parcelada") {
-        modelo.proximaParcela++;
-        if (
-          modelo.proximaParcela >
-          modelo.quantidadeParcelas
-        ) {
-          modelo.ativo = false;
-        }
-      }
+        origem: "migracao"
+      });
     });
 
-    ultimoMes = novoMes;
     localStorage.setItem(
-      "ultimoMesProcessadoFinancas",
-      ultimoMes
+      "migracaoFinancasV2",
+      "true"
     );
-
     salvarDadosFinanceiros();
   }
-}
 
-// ABRIR E FECHAR MODAL
-function limparFormularioMovimentacao() {
-  movimentacaoEditando = null;
+  // VIRADA DO MÊS
+  function processarViradaMes() {
+    const mesAtual = obterDataHoje().slice(0, 7);
 
-  tipoMovimentacao.value = "entrada";
-  descricaoMovimentacao.value = "";
-  valorMovimentacao.value = "";
-  categoriaMovimentacao.value = "Trabalho";
+    let ultimoMes = localStorage.getItem(
+      "ultimoMesProcessadoFinancas"
+    );
 
-  dataMovimentacao.value = obterDataHoje();
+    if (!ultimoMes) {
+      const mesesExistentes = movimentacoesFinanceiras
+        .map(item => item.competencia)
+        .filter(Boolean)
+        .sort();
 
-  tipoDespesa.value = "unica";
-  quantidadeParcelas.value = "";
+      ultimoMes = mesesExistentes.length > 0
+        ? mesesExistentes[0]
+        : mesAtual;
+    }
 
-  vencimentoMovimentacao.value = "";
-  pagaMovimentacao.checked = false;
+    while (ultimoMes < mesAtual) {
+      const novoMes = proximoMes(ultimoMes);
 
-  areaTipoDespesa.style.display = "none";
-  areaParcelamento.style.display = "none";
-}
+      // TRANSFERIR CONTAS NÃO PAGAS
+      const pendentes = movimentacoesFinanceiras.filter(item =>
+        item.tipo === "saida" &&
+        item.competencia === ultimoMes &&
+        !item.paga
+      );
 
-btnNovaMovimentacao.addEventListener("click", () => {
-  limparFormularioMovimentacao();
-  modalMovimentacao.classList.add("ativo");
-});
+      pendentes.forEach(conta => {
+        if (!conta.dividaId) {
+          conta.dividaId = `divida-${conta.id}`;
+        }
 
-document.getElementById("cancelarMovimentacao").addEventListener("click", () => {
-  modalMovimentacao.classList.remove("ativo");
-  limparFormularioMovimentacao();
-});
+        const jaExiste = movimentacoesFinanceiras.some(item =>
+          item.competencia === novoMes &&
+          item.dividaId === conta.dividaId
+        );
 
-// CONTROLE DO FORMULÁRIO
-tipoMovimentacao.addEventListener("change", () => {
-  const ehSaida = tipoMovimentacao.value === "saida";
-  areaTipoDespesa.style.display = ehSaida ? "block" : "none";
-  if (!ehSaida) {
+        if (jaExiste) {
+          return;
+        }
+
+        movimentacoesFinanceiras.push({
+          ...conta,
+          id: gerarIdFinanceiro(),
+          competencia: novoMes,
+          paga: false,
+          origemCompetencia:
+            conta.origemCompetencia || conta.competencia,
+          origem: "transferida"
+        });
+      });
+
+      // GERAR CONTAS RECORRENTES E PARCELADAS
+      modelosFinanceiros.forEach(modelo => {
+        const jaFoiGerada = movimentacoesFinanceiras.some(item =>
+          item.recorrenciaId === modelo.id &&
+          item.competencia === novoMes
+        );
+
+        if (jaFoiGerada) {
+          return;
+        }
+
+        if (!modelo.ativo || novoMes < modelo.inicio) {
+          return;
+        }
+
+        if (
+          modelo.tipoDespesa === "parcelada" &&
+          modelo.proximaParcela > modelo.quantidadeParcelas
+        ) {
+          return;
+        }
+
+        const vencimento = criarDataDoMes(
+          novoMes,
+          modelo.diaVencimento
+        );
+
+        const numeroParcela =
+          modelo.tipoDespesa === "parcelada"
+            ? modelo.proximaParcela
+            : null;
+
+        const novaMovimentacao = {
+          id: gerarIdFinanceiro(),
+
+          tipo: "saida",
+
+          descricao: modelo.descricao,
+          valor: modelo.valor,
+          categoria: modelo.categoria,
+
+          data: vencimento,
+          vencimento: vencimento,
+
+          competencia: novoMes,
+
+          paga: false,
+
+          tipoDespesa: modelo.tipoDespesa,
+
+          recorrenciaId: modelo.id,
+
+          dividaId: `modelo-${modelo.id}-${novoMes}`,
+
+          parcelaAtual: numeroParcela,
+          quantidadeParcelas: modelo.quantidadeParcelas || null
+        };
+
+        movimentacoesFinanceiras.push(
+          novaMovimentacao
+        );
+
+        if (modelo.tipoDespesa === "parcelada") {
+          modelo.proximaParcela++;
+          if (
+            modelo.proximaParcela >
+            modelo.quantidadeParcelas
+          ) {
+            modelo.ativo = false;
+          }
+        }
+      });
+
+      ultimoMes = novoMes;
+      localStorage.setItem(
+        "ultimoMesProcessadoFinancas",
+        ultimoMes
+      );
+
+      salvarDadosFinanceiros();
+    }
+  }
+
+  // ABRIR E FECHAR MODAL
+  function limparFormularioMovimentacao() {
+    movimentacaoEditando = null;
+
+    tipoMovimentacao.value = "entrada";
+    descricaoMovimentacao.value = "";
+    valorMovimentacao.value = "";
+    categoriaMovimentacao.value = "Trabalho";
+
+    dataMovimentacao.value = obterDataHoje();
+
+    tipoDespesa.value = "unica";
+    quantidadeParcelas.value = "";
+
+    vencimentoMovimentacao.value = "";
+    pagaMovimentacao.checked = false;
+
+    areaTipoDespesa.style.display = "none";
     areaParcelamento.style.display = "none";
   }
-});
 
-tipoDespesa.addEventListener("change", () => {
-  areaParcelamento.style.display =
-    tipoDespesa.value === "parcelada"
-      ? "block"
-      : "none";
-});
+  btnNovaMovimentacao.addEventListener("click", () => {
+    limparFormularioMovimentacao();
+    modalMovimentacao.classList.add("ativo");
+  });
 
-// SALVAR MOVIMENTAÇÃO
-document.getElementById("salvarMovimentacao").addEventListener("click", () => {
-  const tipo = tipoMovimentacao.value;
-  const descricao = descricaoMovimentacao.value.trim();
-  const valor = Number(valorMovimentacao.value);
-  const categoria = categoriaMovimentacao.value;
-  const data = dataMovimentacao.value;
-  const ehSaida = tipo === "saida";
-  const modalidade = ehSaida
-    ? tipoDespesa.value
-    : null;
-  const vencimento = ehSaida
-    ? vencimentoMovimentacao.value
-    : "";
-  const paga = ehSaida
-    ? pagaMovimentacao.checked
-    : true;
-  const parcelas = Number(
-    quantidadeParcelas.value
-  );
+  document.getElementById("cancelarMovimentacao").addEventListener("click", () => {
+    modalMovimentacao.classList.remove("ativo");
+    limparFormularioMovimentacao();
+  });
 
+  // CONTROLE DO FORMULÁRIO
+  tipoMovimentacao.addEventListener("change", () => {
+    const ehSaida = tipoMovimentacao.value === "saida";
+    areaTipoDespesa.style.display = ehSaida ? "block" : "none";
+    if (!ehSaida) {
+      areaParcelamento.style.display = "none";
+    }
+  });
 
-  if (
-      !descricao ||
-      !Number.isFinite(valor) ||
-      valor <= 0 ||
-      !data
-  ) {
-      alert("Preencha a descrição, o valor e a data.");
-      return;
-  }
+  tipoDespesa.addEventListener("change", () => {
+    areaParcelamento.style.display =
+      tipoDespesa.value === "parcelada"
+        ? "block"
+        : "none";
+  });
 
-  if (ehSaida && !vencimento) {
-      alert("Informe o vencimento da conta.");
-      return;
-  }
-
-  if (
-      modalidade === "parcelada" &&
-      (!Number.isInteger(parcelas) || parcelas < 2)
-  ) {
-      alert("Informe pelo menos 2 parcelas.");
-      return;
-  }
-
-  // EDITAR MOVIMENTAÇÃO EXISTENTE
-  if (movimentacaoEditando !== null) {
-    const item = movimentacoesFinanceiras.find(
-      mov => mov.id === movimentacaoEditando
+  // SALVAR MOVIMENTAÇÃO
+  document.getElementById("salvarMovimentacao").addEventListener("click", () => {
+    const tipo = tipoMovimentacao.value;
+    const descricao = descricaoMovimentacao.value.trim();
+    const valor = Number(valorMovimentacao.value);
+    const categoria = categoriaMovimentacao.value;
+    const data = dataMovimentacao.value;
+    const ehSaida = tipo === "saida";
+    const modalidade = ehSaida
+      ? tipoDespesa.value
+      : null;
+    const vencimento = ehSaida
+      ? vencimentoMovimentacao.value
+      : "";
+    const paga = ehSaida
+      ? pagaMovimentacao.checked
+      : true;
+    const parcelas = Number(
+      quantidadeParcelas.value
     );
-    if (!item) {
+
+
+    if (
+        !descricao ||
+        !Number.isFinite(valor) ||
+        valor <= 0 ||
+        !data
+    ) {
+        alert("Preencha a descrição, o valor e a data.");
+        return;
+    }
+
+    if (ehSaida && !vencimento) {
+        alert("Informe o vencimento da conta.");
+        return;
+    }
+
+    if (
+        modalidade === "parcelada" &&
+        (!Number.isInteger(parcelas) || parcelas < 2)
+    ) {
+        alert("Informe pelo menos 2 parcelas.");
+        return;
+    }
+
+    // EDITAR MOVIMENTAÇÃO EXISTENTE
+    if (movimentacaoEditando !== null) {
+      const item = movimentacoesFinanceiras.find(
+        mov => mov.id === movimentacaoEditando
+      );
+      if (!item) {
+        return;
+      }
+
+      item.tipo = tipo;
+      item.descricao = descricao;
+      item.valor = valor;
+      item.categoria = categoria;
+      item.data = data;
+      item.competencia = data.slice(0, 7);
+      item.vencimento = vencimento;
+      item.paga = paga;
+      item.tipoDespesa = modalidade || "unica";
+
+      salvarDadosFinanceiros();
+      modalMovimentacao.classList.remove("ativo");
+      limparFormularioMovimentacao();
+      renderizarFinancas();
       return;
     }
 
-    item.tipo = tipo;
-    item.descricao = descricao;
-    item.valor = valor;
-    item.categoria = categoria;
-    item.data = data;
-    item.competencia = data.slice(0, 7);
-    item.vencimento = vencimento;
-    item.paga = paga;
-    item.tipoDespesa = modalidade || "unica";
+    // CRIAR NOVA MOVIMENTAÇÃO
+    const novaMovimentacao = {
+      id: gerarIdFinanceiro(),
+      tipo,
+      descricao,
+      valor,
+      categoria,
+      data,
+      vencimento,
+      competencia: data.slice(0, 7),
+      paga,
+      tipoDespesa: modalidade || "unica",
+      dividaId: ehSaida
+        ? `divida-${gerarIdFinanceiro()}`
+        : null
+    };
+
+    // CRIAR MODELO DE RECORRÊNCIA OU PARCELAMENTO
+    if (
+        ehSaida &&
+        (modalidade === "mensal" || modalidade === "parcelada")
+    ) {
+      const modelo = {
+        id: gerarIdFinanceiro(),
+        descricao,
+        valor,
+        categoria,
+        tipoDespesa: modalidade,
+        inicio: data.slice(0, 7),
+        diaVencimento: Number(
+          vencimento.slice(8, 10)
+        ),
+        quantidadeParcelas:
+          modalidade === "parcelada"
+            ? parcelas
+            : null,
+        proximaParcela: 2,
+        ativo: true
+      };
+
+      novaMovimentacao.recorrenciaId = modelo.id;
+
+      if (modalidade === "parcelada") {
+        novaMovimentacao.parcelaAtual = 1;
+        novaMovimentacao.quantidadeParcelas = parcelas;
+        if (parcelas === 1) {
+          modelo.ativo = false;
+        }
+      }
+      modelosFinanceiros.push(modelo);
+    }
+
+    movimentacoesFinanceiras.push(
+      novaMovimentacao
+    );
 
     salvarDadosFinanceiros();
     modalMovimentacao.classList.remove("ativo");
     limparFormularioMovimentacao();
     renderizarFinancas();
-    return;
-  }
+  });
 
-  // CRIAR NOVA MOVIMENTAÇÃO
-  const novaMovimentacao = {
-    id: gerarIdFinanceiro(),
-    tipo,
-    descricao,
-    valor,
-    categoria,
-    data,
-    vencimento,
-    competencia: data.slice(0, 7),
-    paga,
-    tipoDespesa: modalidade || "unica",
-    dividaId: ehSaida
-      ? `divida-${gerarIdFinanceiro()}`
-      : null
-  };
+  // RENDERIZAR MOVIMENTAÇÕES
+  function renderizarMovimentacoes() {
+    listaMovimentacoes.innerHTML = "";
 
-  // CRIAR MODELO DE RECORRÊNCIA OU PARCELAMENTO
-  if (
-      ehSaida &&
-      (modalidade === "mensal" || modalidade === "parcelada")
-  ) {
-    const modelo = {
-      id: gerarIdFinanceiro(),
-      descricao,
-      valor,
-      categoria,
-      tipoDespesa: modalidade,
-      inicio: data.slice(0, 7),
-      diaVencimento: Number(
-        vencimento.slice(8, 10)
-      ),
-      quantidadeParcelas:
-        modalidade === "parcelada"
-          ? parcelas
-          : null,
-      proximaParcela: 2,
-      ativo: true
-    };
-
-    novaMovimentacao.recorrenciaId = modelo.id;
-
-    if (modalidade === "parcelada") {
-      novaMovimentacao.parcelaAtual = 1;
-      novaMovimentacao.quantidadeParcelas = parcelas;
-      if (parcelas === 1) {
-        modelo.ativo = false;
-      }
-    }
-    modelosFinanceiros.push(modelo);
-  }
-
-  movimentacoesFinanceiras.push(
-    novaMovimentacao
-  );
-
-  salvarDadosFinanceiros();
-  modalMovimentacao.classList.remove("ativo");
-  limparFormularioMovimentacao();
-  renderizarFinancas();
-});
-
-// RENDERIZAR MOVIMENTAÇÕES
-function renderizarMovimentacoes() {
-  listaMovimentacoes.innerHTML = "";
-
-  const movimentacoesDoMes = movimentacoesFinanceiras
-    .filter(item =>
-      item.competencia === mesFinanceiroAtual ||
-      (
-        item.tipo === "saida" &&
-        !item.paga &&
-        item.competencia < mesFinanceiroAtual
+    const movimentacoesDoMes = movimentacoesFinanceiras
+      .filter(item =>
+        item.competencia === mesFinanceiroAtual ||
+        (
+          item.tipo === "saida" &&
+          !item.paga &&
+          item.competencia < mesFinanceiroAtual
+        )
       )
-    )
-    .sort((a, b) =>
-      b.data.localeCompare(a.data)
-    );
+      .sort((a, b) => a.data.localeCompare(b.data));
 
-
-  if (movimentacoesDoMes.length === 0) {
-    listaMovimentacoes.innerHTML = `
-      <p class="estado-vazio-financeiro">
-        Nenhuma movimentação registrada.
-      </p>
-    `;
-    return;
-  }
-
-  movimentacoesDoMes.forEach(item => {
-    const elemento = document.createElement("div");
-    elemento.className = `transacao ${item.tipo}`;
-    let status = "";
-
-    if (item.tipo === "saida") {
-      if (item.paga) {
-        status = "🟢 Paga";
-      } else if (
-        item.vencimento &&
-        item.vencimento < obterDataHoje()
-      ) {
-        status = "🔴 Atrasada";
-      } else {
-        status = "🟡 Pendente";
-      }
-    }
-
-    const parcela = item.parcelaAtual
-        ? ` • ${item.parcelaAtual}/${item.quantidadeParcelas} parcelas`
-        : "";
-
-    elemento.innerHTML = `
-      <div class="transacao-info">
-          <span class="transacao-descricao">${escaparHTML(item.descricao)}</span>
-          <span class="transacao-categoria">${escaparHTML(item.categoria)}</span>
-          <span class="transacao-data">${escaparHTML(item.data)}${parcela}</span>
-          ${status
-            ? `<span class="status-conta">${status}</span>`
-            : ""}
-      </div>
-
-      <span class="transacao-valor">
-        ${item.tipo === "entrada" ? "+" : "-"}
-        ${formatarMoeda(item.valor)}
-      </span>
-
-      <div class="acoes-transacao">
-        ${item.tipo === "saida" && !item.paga
-          ? `<button
-              class="btn-pagar-movimentacao"
-              data-id="${item.id}"
-              title="Marcar como paga">
-              ✔️
-          </button>`
-          : ""}
-
-        <button class="btn-editar-movimentacao" data-id="${item.id}" title="Editar">✏️</button>
-        <button class="btn-excluir-movimentacao" data-id="${item.id}" title="Excluir">🗑️</button>
-      </div>
-    `;
-    listaMovimentacoes.appendChild(elemento);
-  });
-
-  // EDITAR
-  document.querySelectorAll(".btn-editar-movimentacao").forEach(botao => {
-    botao.addEventListener("click", () => {
-      const id = Number(botao.dataset.id);
-      const item = movimentacoesFinanceiras.find(mov => mov.id === id);
-      if (!item) {
-        return;
-      }
-      movimentacaoEditando = id;
-      tipoMovimentacao.value = item.tipo;
-      descricaoMovimentacao.value = item.descricao;
-      valorMovimentacao.value = item.valor;
-      categoriaMovimentacao.value = item.categoria;
-      dataMovimentacao.value = item.data;
-      tipoDespesa.value = item.tipoDespesa || "unica";
-      quantidadeParcelas.value = item.quantidadeParcelas || "";
-      vencimentoMovimentacao.value = item.vencimento || "";
-      pagaMovimentacao.checked = Boolean(item.paga);
-      areaTipoDespesa.style.display = item.tipo === "saida" ? "block" : "none";
-      areaParcelamento.style.display = item.tipoDespesa === "parcelada" ? "block" : "none";
-      modalMovimentacao.classList.add("ativo");
-    });
-  });
-
-  // EXCLUIR
-  document.querySelectorAll(".btn-excluir-movimentacao").forEach(botao => {
-    botao.addEventListener("click", () => {
-      const id = Number(botao.dataset.id);
-      if (!confirm("Deseja excluir esta movimentação?")) {
-        return;
-      }
-      movimentacoesFinanceiras = movimentacoesFinanceiras.filter(item => item.id !== id);
-      salvarDadosFinanceiros();
-      renderizarFinancas();
-    });
-  });
-
-  // MARCAR COMO PAGA
-  document.querySelectorAll(".btn-pagar-movimentacao").forEach(botao => {
-    botao.addEventListener("click", () => {
-      const id = Number(botao.dataset.id);
-      const item = movimentacoesFinanceiras.find(mov => mov.id === id);
-      if (!item) {
-        return;
-      }
-      const dividaId = item.dividaId;
-      item.paga = true;
-
-      // Atualizar também os registros históricos
-      // da mesma dívida transferida.
-      if (dividaId) {
-        movimentacoesFinanceiras.forEach(mov => {
-          if (mov.dividaId === dividaId) {
-            mov.paga = true;
-          }
-        });
-      }
-      salvarDadosFinanceiros();
-      renderizarFinancas();
-    });
-  });
-}
-
-// RESUMO FINANCEIRO
-function atualizarResumoFinanceiro() {
-  let entradas = 0;
-  let saidas = 0;
-
-  movimentacoesFinanceiras.forEach(item => {
-    if (item.competencia !== mesFinanceiroAtual) {
+    if (movimentacoesDoMes.length === 0) {
+      listaMovimentacoes.innerHTML = `
+        <p class="estado-vazio-financeiro">
+          Nenhuma movimentação registrada.
+        </p>
+      `;
       return;
     }
 
-    if (item.tipo === "entrada") {
-      entradas += Number(item.valor) || 0;
-    }
+    movimentacoesDoMes.forEach(item => {
+      const elemento = document.createElement("div");
+      elemento.className = `transacao ${item.tipo}`;
+      let status = "";
 
-    if (item.tipo === "saida") {
-      saidas += Number(item.valor) || 0;
-    }
-  });
+      if (item.tipo === "saida") {
+        if (item.paga) {
+          status = "🟢 Paga";
+        } else if (
+          item.vencimento &&
+          item.vencimento < obterDataHoje()
+        ) {
+          status = "🔴 Atrasada";
+        } else {
+          status = "🟡 Pendente";
+        }
+      }
 
-  const saldo = entradas - saidas;
+      const parcela = item.parcelaAtual
+          ? ` • ${item.parcelaAtual}/${item.quantidadeParcelas} parcelas`
+          : "";
 
-  document.getElementById("totalEntradas").textContent = formatarMoeda(entradas);
-  document.getElementById("totalSaidas").textContent = formatarMoeda(saidas);
-  document.getElementById("saldoFinanceiro").textContent = formatarMoeda(saldo);
-}
+      elemento.innerHTML = `
+        <div class="transacao-info">
+            <span class="transacao-descricao">${escaparHTML(item.descricao)}</span>
+            <span class="transacao-categoria">${escaparHTML(item.categoria)}</span>
+            <span class="transacao-data">${escaparHTML(formatarDataFinanceira(item.data))}${parcela}</span>
+            ${status
+              ? `<span class="status-conta">${status}</span>`
+              : ""}
+        </div>
 
-// PENDÊNCIAS ATRASADAS
-function renderizarPendencias() {
-  listaPendencias.innerHTML = "";
-  const atrasadas = movimentacoesFinanceiras.filter(item =>
-    item.tipo === "saida" &&
-    item.competencia === mesFinanceiroAtual &&
-    !item.paga &&
-    item.vencimento &&
-    item.vencimento < obterDataHoje()
-  );
+        <span class="transacao-valor">
+          ${item.tipo === "entrada" ? "+" : "-"}
+          ${formatarMoeda(item.valor)}
+        </span>
 
-  document.getElementById("totalPendencias").textContent = atrasadas.length;
-  if (atrasadas.length === 0) {
-    listaPendencias.innerHTML = `
-      <p class="estado-vazio-financeiro">
-        Nenhuma conta atrasada.
-      </p>
-    `;
-    return;
-  }
+        <div class="acoes-transacao">
+          ${item.tipo === "saida" && !item.paga
+            ? `<button
+                class="btn-pagar-movimentacao"
+                data-id="${item.id}"
+                title="Marcar como paga">
+                ✔️
+            </button>`
+            : ""}
 
-  atrasadas.forEach(item => {
-    const elemento = document.createElement("div");
-    elemento.className = "conta atrasada";
-    elemento.innerHTML = `
-      <div class="conta-info">
-        <span class="conta-descricao">${escaparHTML(item.descricao)}</span>
-        <span class="conta-detalhes">${formatarMoeda(item.valor)}• Vencimento: ${escaparHTML(item.vencimento)}</span>
-      </div>
-    `;
-    listaPendencias.appendChild(elemento);
-  });
-}
-
-// NAVEGAÇÃO ENTRE MESES
-function atualizarMesReferencia() {
-  const titulo = document.getElementById("mesReferencia");
-  titulo.textContent = formatarMes(mesFinanceiroAtual);
-}
-
-document.getElementById("btnMesAnterior").addEventListener("click", () => {
-  const [ano, mes] = mesFinanceiroAtual.split("-").map(Number);
-  const data = new Date(ano, mes - 2, 1);
-  mesFinanceiroAtual = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`;
-  renderizarFinancas();
-});
-
-document.getElementById("btnProximoMes").addEventListener("click", () => {
-  mesFinanceiroAtual = proximoMes(mesFinanceiroAtual);
-  renderizarFinancas();
-});
-
-// HISTÓRICO FINANCEIRO
-document.getElementById("btnHistoricoFinanceiro").addEventListener("click", () => {
-  const estaAberto = areaHistoricoFinanceiro.style.display === "block";
-  areaHistoricoFinanceiro.style.display = estaAberto ? "none" : "block";
-  if (!estaAberto) {
-    renderizarHistoricoFinanceiro();
-  }
-});
-
-function renderizarHistoricoFinanceiro() {
-  listaHistoricoFinanceiro.innerHTML = "";
-  const meses = [...new Set(
-    movimentacoesFinanceiras
-      .map(item => item.competencia)
-      .filter(mes => mes !== mesFinanceiroAtual)
-  )].sort().reverse();
-
-  if (meses.length === 0) {
-    listaHistoricoFinanceiro.innerHTML = `
-      <p class="estado-vazio-financeiro">
-        Nenhum histórico disponível.
-      </p>
-    `;
-    return;
-  }
-
-  meses.forEach(mes => {
-    const botao = document.createElement("button");
-    botao.type = "button";
-    botao.className = "btn-mes-historico";
-    botao.textContent = formatarMes(mes);
-    botao.addEventListener("click", () => {
-      mesFinanceiroAtual = mes;
-      areaHistoricoFinanceiro.style.display = "none";
-      renderizarFinancas();
+          <button class="btn-editar-movimentacao" data-id="${item.id}" title="Editar">✏️</button>
+          <button class="btn-excluir-movimentacao" data-id="${item.id}" title="Excluir">🗑️</button>
+        </div>
+      `;
+      listaMovimentacoes.appendChild(elemento);
     });
-    listaHistoricoFinanceiro.appendChild(botao);
+
+    // EDITAR
+    document.querySelectorAll(".btn-editar-movimentacao").forEach(botao => {
+      botao.addEventListener("click", () => {
+        const id = Number(botao.dataset.id);
+        const item = movimentacoesFinanceiras.find(mov => mov.id === id);
+        if (!item) {
+          return;
+        }
+        movimentacaoEditando = id;
+        tipoMovimentacao.value = item.tipo;
+        descricaoMovimentacao.value = item.descricao;
+        valorMovimentacao.value = item.valor;
+        categoriaMovimentacao.value = item.categoria;
+        dataMovimentacao.value = item.data;
+        tipoDespesa.value = item.tipoDespesa || "unica";
+        quantidadeParcelas.value = item.quantidadeParcelas || "";
+        vencimentoMovimentacao.value = item.vencimento || "";
+        pagaMovimentacao.checked = Boolean(item.paga);
+        areaTipoDespesa.style.display = item.tipo === "saida" ? "block" : "none";
+        areaParcelamento.style.display = item.tipoDespesa === "parcelada" ? "block" : "none";
+        modalMovimentacao.classList.add("ativo");
+      });
+    });
+
+    // EXCLUIR
+    document.querySelectorAll(".btn-excluir-movimentacao").forEach(botao => {
+      botao.addEventListener("click", () => {
+        const id = Number(botao.dataset.id);
+        if (!confirm("Deseja excluir esta movimentação?")) {
+          return;
+        }
+        movimentacoesFinanceiras = movimentacoesFinanceiras.filter(item => item.id !== id);
+        salvarDadosFinanceiros();
+        renderizarFinancas();
+      });
+    });
+
+    // MARCAR COMO PAGA
+    document.querySelectorAll(".btn-pagar-movimentacao").forEach(botao => {
+      botao.addEventListener("click", () => {
+        const id = Number(botao.dataset.id);
+        const item = movimentacoesFinanceiras.find(mov => mov.id === id);
+        if (!item) {
+          return;
+        }
+        const dividaId = item.dividaId;
+        item.paga = true;
+
+        // Atualizar também os registros históricos
+        // da mesma dívida transferida.
+        if (dividaId) {
+          movimentacoesFinanceiras.forEach(mov => {
+            if (mov.dividaId === dividaId) {
+              mov.paga = true;
+            }
+          });
+        }
+        salvarDadosFinanceiros();
+        renderizarFinancas();
+      });
+    });
+  }
+
+  // RESUMO FINANCEIRO
+  function atualizarResumoFinanceiro() {
+    let entradas = 0;
+    let saidas = 0;
+
+    movimentacoesFinanceiras.forEach(item => {
+      if (item.competencia !== mesFinanceiroAtual) {
+        return;
+      }
+
+      if (item.tipo === "entrada") {
+        entradas += Number(item.valor) || 0;
+      }
+
+      if (item.tipo === "saida") {
+        saidas += Number(item.valor) || 0;
+      }
+    });
+
+    const saldo = entradas - saidas;
+
+    document.getElementById("totalEntradas").textContent = formatarMoeda(entradas);
+    document.getElementById("totalSaidas").textContent = formatarMoeda(saidas);
+    document.getElementById("saldoFinanceiro").textContent = formatarMoeda(saldo);
+  }
+
+  // PENDÊNCIAS ATRASADAS
+  function renderizarPendencias() {
+    listaPendencias.innerHTML = "";
+    const atrasadas = movimentacoesFinanceiras.filter(item =>
+      item.tipo === "saida" &&
+      item.competencia === mesFinanceiroAtual &&
+      !item.paga &&
+      item.vencimento &&
+      item.vencimento < obterDataHoje()
+    );
+
+    document.getElementById("totalPendencias").textContent = atrasadas.length;
+    if (atrasadas.length === 0) {
+      listaPendencias.innerHTML = `
+        <p class="estado-vazio-financeiro">
+          Nenhuma conta atrasada.
+        </p>
+      `;
+      return;
+    }
+
+    atrasadas.forEach(item => {
+      const elemento = document.createElement("div");
+      elemento.className = "conta atrasada";
+      elemento.innerHTML = `
+        <div class="conta-info">
+          <span class="conta-descricao">${escaparHTML(item.descricao)}</span>
+          <span class="conta-detalhes">${formatarMoeda(item.valor)}• Vencimento: ${escaparHTML(item.vencimento)}</span>
+        </div>
+      `;
+      listaPendencias.appendChild(elemento);
+    });
+  }
+
+  // NAVEGAÇÃO ENTRE MESES
+  function atualizarMesReferencia() {
+    const titulo = document.getElementById("mesReferencia");
+    titulo.textContent = formatarMes(mesFinanceiroAtual);
+  }
+
+  document.getElementById("btnMesAnterior").addEventListener("click", () => {
+    const [ano, mes] = mesFinanceiroAtual.split("-").map(Number);
+    const data = new Date(ano, mes - 2, 1);
+    mesFinanceiroAtual = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}`;
+    renderizarFinancas();
   });
-}
 
-// RENDERIZAR TODO O MÓDULO
-function renderizarFinancas() {
-  atualizarMesReferencia();
-  renderizarMovimentacoes();
-  atualizarResumoFinanceiro();
-  renderizarPendencias();
-}
+  document.getElementById("btnProximoMes").addEventListener("click", () => {
+    mesFinanceiroAtual = proximoMes(mesFinanceiroAtual);
+    renderizarFinancas();
+  });
 
-// INICIALIZAÇÃO
-migrarDadosFinanceiros();
-processarViradaMes();
-renderizarFinancas();
+  // HISTÓRICO FINANCEIRO
+  document.getElementById("btnHistoricoFinanceiro").addEventListener("click", () => {
+    const estaAberto = areaHistoricoFinanceiro.style.display === "block";
+    areaHistoricoFinanceiro.style.display = estaAberto ? "none" : "block";
+    if (!estaAberto) {
+      renderizarHistoricoFinanceiro();
+    }
+  });
+
+  function renderizarHistoricoFinanceiro() {
+    listaHistoricoFinanceiro.innerHTML = "";
+    const meses = [...new Set(
+      movimentacoesFinanceiras
+        .map(item => item.competencia)
+        .filter(mes => mes !== mesFinanceiroAtual)
+    )].sort().reverse();
+
+    if (meses.length === 0) {
+      listaHistoricoFinanceiro.innerHTML = `
+        <p class="estado-vazio-financeiro">
+          Nenhum histórico disponível.
+        </p>
+      `;
+      return;
+    }
+
+    meses.forEach(mes => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "btn-mes-historico";
+      botao.textContent = formatarMes(mes);
+      botao.addEventListener("click", () => {
+        mesFinanceiroAtual = mes;
+        areaHistoricoFinanceiro.style.display = "none";
+        renderizarFinancas();
+      });
+      listaHistoricoFinanceiro.appendChild(botao);
+    });
+  }
+
+  // RENDERIZAR TODO O MÓDULO
+  function renderizarFinancas() {
+    atualizarMesReferencia();
+    renderizarMovimentacoes();
+    atualizarResumoFinanceiro();
+    renderizarPendencias();
+  }
+
+  // INICIALIZAÇÃO
+  migrarDadosFinanceiros();
+  processarViradaMes();
+  renderizarFinancas();
 
 
 
