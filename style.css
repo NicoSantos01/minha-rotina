@@ -1999,405 +1999,393 @@ MÓDULO DE ALIMENTAÇÃO — SISTEMA DE ROTINA
 
 
 /* ==========================================
-   MÓDULO DE FINANÇAS
+  MÓDULO DE FINANÇAS
 ========================================== */
+/* RESUMO */
   .resumo-financeiro {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 25px;
+    gap: 15px;
+    margin-bottom: 20px;
   }
-  
+
   .card-financeiro {
     display: flex;
     align-items: center;
-    gap: 12px;
-  
-    padding: 18px;
-  
+    gap: 14px;
+    padding: 20px;
     background: white;
     border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    border-radius: 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
   }
-  
+
+  .card-financeiro:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
   .icone-financeiro {
-    width: 42px;
-    height: 42px;
-  
+    width: 46px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-  
-    background: #f9fafb;
-    border-radius: 10px;
-  
-    font-size: 21px;
+    border-radius: 12px;
+    font-size: 22px;
     flex-shrink: 0;
   }
-  
+
+  .card-financeiro.saldo .icone-financeiro {
+    background: #eff6ff;
+  }
+
+  .card-financeiro.entrada .icone-financeiro {
+    background: #f0fdf4;
+  }
+
+  .card-financeiro.saida .icone-financeiro {
+    background: #fef2f2;
+  }
+
   .card-financeiro small {
     display: block;
-    margin-bottom: 4px;
-  
+    margin-bottom: 6px;
     color: #6b7280;
     font-size: 13px;
   }
-  
+
   .card-financeiro strong {
     display: block;
-    font-size: 20px;
+    font-size: 21px;
+    color: #111827;
   }
-  
-  /* BLOCO DE MOVIMENTAÇÕES */
+
+  /* BLOCOS */
+
   .bloco-financeiro {
-    padding: 20px;
-    margin-bottom: 15px;
-  
-    background: #f8f9fa;
-  
+    padding: 22px;
+    margin-bottom: 18px;
+    background: white;
     border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    border-radius: 14px;
   }
-  
+
+  .titulo-bloco-financeiro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
   .titulo-bloco-financeiro h3 {
-    margin: 0 0 15px 0;
+    margin: 0;
+    font-size: 17px;
+    color: #1f2937;
   }
-  
+
+  /* NAVEGAÇÃO DO MÊS */
+
+  .bloco-financeiro:has(#mesReferencia) {
+    padding: 14px 18px;
+    background: #f8fafc;
+  }
+
+  .bloco-financeiro:has(#mesReferencia) .titulo-bloco-financeiro {
+    margin: 0;
+  }
+
+  #mesReferencia {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    text-transform: capitalize;
+  }
+
+  #btnMesAnterior,
+  #btnProximoMes {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: white;
+    color: #374151;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  #btnMesAnterior:hover,
+  #btnProximoMes:hover {
+    background: #f3f4f6;
+  }
+
+  /* PENDÊNCIAS */
+
+  #totalPendencias {
+    min-width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 7px;
+    border-radius: 20px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  #listaPendencias {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* MOVIMENTAÇÕES */
+
   .lista-transacoes {
     display: flex;
     flex-direction: column;
   }
-  
-  /* TRANSAÇÃO */
+
   .transacao {
     display: flex;
     align-items: center;
     justify-content: space-between;
-  
-    padding: 14px 0;
-  
-    border-bottom: 1px solid #e5e7eb;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #f1f5f9;
   }
-  
+
   .transacao:last-child {
     border-bottom: none;
   }
-  
+
   .transacao-info {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
+    min-width: 0;
   }
-  
+
   .transacao-descricao {
     font-size: 15px;
     font-weight: 600;
+    color: #1f2937;
   }
-  
+
   .transacao-categoria {
     font-size: 12px;
     color: #6b7280;
   }
-  
+
   .transacao-data {
     font-size: 11px;
     color: #9ca3af;
   }
-  
+
   .transacao-valor {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
+    white-space: nowrap;
   }
-  
+
   .transacao.entrada .transacao-valor {
     color: #15803d;
   }
-  
+
   .transacao.saida .transacao-valor {
     color: #dc2626;
   }
-  
+
   /* ESTADO VAZIO */
+
   .estado-vazio-financeiro {
     margin: 0;
-  
-    color: #6b7280;
+    padding: 15px 0;
+    color: #9ca3af;
     font-size: 14px;
+    text-align: center;
   }
-  
-  /* BOTÃO NOVA TRANSAÇÃO */
-  .btn-nova-transacao {
+
+  /* BOTÃO NOVA MOVIMENTAÇÃO */
+
+  .btn-nova-transacao,
+  #btnNovaMovimentacao {
     width: 100%;
-    margin-top: 0;
+    padding: 14px;
+    margin: 0 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: #16a34a;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
   }
-  
-  /* MODAL FINANCEIRO */
+
+  #btnNovaMovimentacao:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+  }
+
+  /* HISTÓRICO */
+
+  #btnHistoricoFinanceiro {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+    color: #374151;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  #areaHistoricoFinanceiro {
+    margin-top: 15px;
+  }
+
+  /* MODAL */
+
   .modal-transacao {
     display: none;
-  
     position: fixed;
     inset: 0;
-  
-    background: rgba(0, 0, 0, 0.5);
-  
-    align-items: flex-start;
-    justify-content: center;
-  
-    overflow-y: auto;
-    padding: 16px 0;
-    box-sizing: border-box;
-  
     z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    box-sizing: border-box;
   }
-  
+
   .modal-transacao.ativo {
     display: flex;
   }
-  
+
   .modal-transacao-caixa {
-    width: 90%;
-    max-width: 420px;
-  
+    width: 100%;
+    max-width: 440px;
     max-height: calc(100vh - 32px);
     overflow-y: auto;
-    flex-shrink: 0;
-    margin: auto;
-  
     padding: 25px;
-  
+    margin: auto;
     background: white;
-  
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-  
+    border-radius: 16px;
     box-sizing: border-box;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
   }
-  
+
   .modal-transacao-caixa h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
+    margin: 0 0 20px;
+    font-size: 21px;
+    color: #111827;
   }
-  
+
   .modal-transacao-caixa label {
     display: block;
-  
-    margin-top: 12px;
-    margin-bottom: 6px;
-  
-    font-size: 14px;
+    margin: 13px 0 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
   }
-  
+
   .modal-transacao-caixa input,
   .modal-transacao-caixa select {
     width: 100%;
-  
     padding: 12px;
-  
     border: 1px solid #d1d5db;
-    border-radius: 8px;
-  
+    border-radius: 9px;
     background: white;
-  
-    font-size: 16px;
-  
+    font-size: 15px;
     box-sizing: border-box;
   }
-  
+
+  .modal-transacao-caixa input:focus,
+  .modal-transacao-caixa select:focus {
+    outline: none;
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+  }
+
+  /* CHECKBOX */
+
+  .checkbox-conta {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+  }
+
+  .checkbox-conta input {
+    width: auto !important;
+  }
+
+  /* AÇÕES DO MODAL */
+
   .acoes-modal-financeiro {
     display: flex;
     gap: 10px;
-  
-    margin-top: 20px;
+    margin-top: 22px;
   }
-  
+
   .acoes-modal-financeiro button {
     flex: 1;
-  }
-  
-  .btn-cancelar-financeiro {
-    opacity: 0.8;
-  }
-  
-  /* BOTÃO EXCLUIR COMPRA DO CARTÃO */
-  .btn-excluir-compra-cartao {
-    margin: 0;
-    padding: 3px 5px;
-  
+    padding: 12px;
     border: none;
-    outline: none;
-    box-shadow: none;
-    background: transparent;
-  
-    font-size: 13px;
-    line-height: 1;
+    border-radius: 9px;
+    background: #16a34a;
+    color: white;
+    font-weight: 600;
     cursor: pointer;
-    border-radius: 4px;
   }
-  
-  .btn-excluir-compra-cartao:hover {
+
+  .acoes-modal-financeiro .btn-cancelar-financeiro {
     background: #f3f4f6;
+    color: #374151;
   }
-  
-  /* FINANÇAS - MOBILE */
+
+  /* RESPONSIVIDADE */
+
   @media (max-width: 700px) {
     .resumo-financeiro {
       grid-template-columns: 1fr;
       gap: 10px;
     }
-  }
-  
-  @media (max-width: 500px) {
+
     .card-financeiro {
       padding: 15px;
     }
-  
+
     .card-financeiro strong {
-      font-size: 18px;
+      font-size: 19px;
     }
-  
+
     .bloco-financeiro {
-      padding: 15px;
+      padding: 16px;
     }
-  
+  }
+
+  @media (max-width: 400px) {
+    .modal-transacao-caixa {
+      padding: 18px;
+    }
+
+    .titulo-bloco-financeiro h3 {
+      font-size: 15px;
+    }
+
     .transacao {
-      gap: 10px;
+      gap: 8px;
     }
-  
+
     .transacao-valor {
-      white-space: nowrap;
+      font-size: 14px;
     }
-  }
-  
-  /* AÇÕES DA TRANSAÇÃO */
-  .btn-excluir-transacao {
-    margin: 0;
-    padding: 6px 8px;
-  
-    border: none;
-    background: transparent;
-  
-    font-size: 16px;
-  
-    cursor: pointer;
-  }
-  
-  .btn-excluir-transacao:hover {
-    background: #f3f4f6;
-  }
-  
-  /* CONTAS */
-  .resumo-contas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 15px;
-  }
-  
-  .resumo-contas span {
-    padding: 8px 12px;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    font-size: 13px;
-  }
-  
-  .lista-contas {
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .conta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 14px 0;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  
-  .conta:last-child {
-    border-bottom: none;
-  }
-  
-  .conta-info {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  
-  .conta-descricao {
-    font-size: 15px;
-    font-weight: 600;
-  }
-  
-  .conta-detalhes {
-    font-size: 12px;
-    color: #6b7280;
-  }
-  
-  .status-conta {
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  
-  .conta.pendente .status-conta {
-    color: #ca8a04;
-  }
-  
-  .conta.atrasada .status-conta {
-    color: #dc2626;
-  }
-  
-  .conta.paga .status-conta {
-    color: #15803d;
-  }
-  
-  .checkbox-conta {
-    display: flex !important;
-    align-items: center;
-    gap: 8px;
-    margin-top: 15px !important;
-    cursor: pointer;
-  }
-  
-  .checkbox-conta input {
-    width: auto !important;
-  }
-  
-  /* CHECKBOX DE CONTA */
-  .acoes-conta {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
-  
-  .checkbox-pagar-conta {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  
-  .checkbox-pagar-conta input {
-    width: auto;
-  }
-  
-  /* AÇÕES DAS CONTAS */
-  .btn-editar-conta,
-  .btn-excluir-conta {
-    margin: 0;
-    padding: 6px 8px;
-    border: none;
-    background: transparent;
-    font-size: 16px;
-    cursor: pointer;
-  }
-  
-  .btn-editar-conta:hover,
-  .btn-excluir-conta:hover {
-    background: #f3f4f6;
   }
 
 /* ==========================================
