@@ -2121,7 +2121,6 @@ MÓDULO DE ALIMENTAÇÃO — SISTEMA DE ROTINA
   }
 
   /* PENDÊNCIAS */
-
   #totalPendencias {
     min-width: 26px;
     height: 26px;
@@ -2143,7 +2142,6 @@ MÓDULO DE ALIMENTAÇÃO — SISTEMA DE ROTINA
   }
 
   /* MOVIMENTAÇÕES */
-
   .lista-transacoes {
     display: flex;
     flex-direction: column;
@@ -2152,10 +2150,13 @@ MÓDULO DE ALIMENTAÇÃO — SISTEMA DE ROTINA
   .transacao {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
-    padding: 15px 0;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 16px;
+    margin-bottom: 10px;
+    background: #99b7e7;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    position: relative;
   }
 
   .transacao:last-child {
@@ -2165,30 +2166,35 @@ MÓDULO DE ALIMENTAÇÃO — SISTEMA DE ROTINA
   .transacao-info {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
+    flex: 1;
   }
 
   .transacao-descricao {
-    font-size: 15px;
+    color: #000000;
+    font-size: 14px;
     font-weight: 600;
-    color: #1f2937;
   }
 
   .transacao-categoria {
+    color: #000000;
     font-size: 12px;
-    color: #6b7280;
   }
 
   .transacao-data {
-    font-size: 11px;
-    color: #9ca3af;
+    color: #000000;
+    font-size: 12px;
   }
 
-  .transacao-valor {
-    font-size: 15px;
-    font-weight: 700;
-    white-space: nowrap;
+  .status-conta {
+    font-size: 11px;
+    font-weight: 600;
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #273547;
+    color: #cbd5e1;
   }
 
   .transacao.entrada .transacao-valor {
@@ -2199,8 +2205,84 @@ MÓDULO DE ALIMENTAÇÃO — SISTEMA DE ROTINA
     color: #dc2626;
   }
 
-  /* ESTADO VAZIO */
+  .checkbox-pagar-movimentacao {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    accent-color: #22c55e;
+    cursor: pointer;
+  }
 
+  .acoes-transacao {
+    position: relative;
+    margin-left: auto;
+    align-self: flex-start;
+  }
+
+  .btn-menu-transacao {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-size: 25px;
+    cursor: pointer;
+    padding: 0 5px;
+    border-radius: 8px;
+  }
+
+  .btn-menu-transacao:hover {
+    background: #334155;
+  }
+
+  .menu-opcoes-transacao {
+    position: absolute;
+    top: 30px;
+    right: 0;
+    width: 135px;
+    background: #334155;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 5px;
+    z-index: 20;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+
+  .menu-opcoes-transacao button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #f8fafc;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  .menu-opcoes-transacao button:hover {
+    background: #475569;
+  }
+
+  .menu-opcoes-transacao .btn-excluir-movimentacao {
+    color: #f87171;
+  }
+
+  @media (max-width: 600px) {
+    .transacao {
+      gap: 9px;
+      padding: 13px 10px;
+    }
+
+    .transacao-descricao {
+      font-size: 13px;
+    }
+
+    .transacao-data {
+      font-size: 11px;
+    }
+  }
+
+  /* ESTADO VAZIO */
   .estado-vazio-financeiro {
     margin: 0;
     padding: 15px 0;
