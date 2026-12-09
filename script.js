@@ -1846,305 +1846,218 @@ document.querySelectorAll(
 // ==========================================
   // RENDERIZAR HÁBITOS DE HOJE
   function renderizar() {
-      lista.innerHTML = "";
-  
-      const hoje =
-          dataHoje();
-  
-      habitos.forEach(
-          (habito, index) => {
-  
-              if (habito.arquivado) {
-                  return;
-              }
-  
-              const concluidoHoje =
-                  habito.conclucoes &&
-                  habito.conclucoes[hoje];
-  
-  
-              const div =
-                  document.createElement("div");
-  
-  
-              div.className =
-                  "habito";
-  
-  
-              if (concluidoHoje) {
-  
-                  div.classList.add(
-                      "completed"
-                  );
-  
-              }
-  
-              const sequenciaAtual =
-                calcularSequenciaAtual(habito);
-  
-              const maiorSequencia =
-                calcularMaiorSequencia(habito);
-  
-  
-              div.innerHTML = `
-                  <button
-                      class="check ${
-                          concluidoHoje
-                              ? "completed"
-                              : ""
-                      }">
-                  </button>
-              
-                  <div class="conteudo-habito">
-              
-                      <div class="nome">
-                          ${habito.nome}
-                      
-                          <div class="categoria">
-                              ${habito.categoria}
-                          </div>
-                      </div>
-              
-                      <div class="estatisticas-habito">
-              
-                          <span class="estatistica">
-                              🔥 ${sequenciaAtual} dia${
-                                  sequenciaAtual !== 1
-                                      ? "s"
-                                      : ""
-                              }
-                          </span>
-              
-                          <span class="estatistica">
-                              🏆 ${maiorSequencia} dia${
-                                  maiorSequencia !== 1
-                                      ? "s"
-                                      : ""
-                              }
-                          </span>
-              
-                      </div>
-              
-                  </div>
-              
-                  <div class="acoes-habito">
-  
-                      <button class="subir-habito">
-                          ↑
-                      </button>
-                  
-                      <button class="descer-habito">
-                          ↓
-                      </button>
-  
-                      <button class="editar-habito">
-                          ✏️
-                      </button>
-                  
-                      <button class="arquivar-habito">
-                          📦
-                      </button>
-                  
-                      <button class="excluir-habito">
-                          🗑️
-                      </button>
-                  
-                  </div>
-              `;
-  
-              div.querySelector(
-                  ".check"
-              ).addEventListener(
-                  "click",
-                  () => {
-  
-                      if (!habito.conclucoes) {
-  
-                          habito.conclucoes = {};
-  
-                      }
-  
-  
-                      if (
-                          habito.conclucoes[hoje]
-                      ) {
-  
-                          delete habito.conclucoes[hoje];
-  
-                      } else {
-  
-                          habito.conclucoes[hoje] =
-                              true;
-  
-                      }
-  
-  
-                      salvarHabitos();
-  
-                      renderizar();
-  
-                  }
-              );
-  
-            // EDITAR HÁBITO
-            div.querySelector(
-                ".editar-habito"
-            ).addEventListener(
-                "click",
-                () => {
-            
-                    habitoEditando = habito;
-            
-                    input.value =
-                        habito.nome || "";
-            
-                    categoria.value =
-                        habito.categoria || "Pessoal";
-            
-                    document.getElementById(
-                        "tituloModal"
-                    ).textContent =
-                        "Editar hábito";
-            
-                    modal.classList.add(
-                        "ativo"
-                    );
-            
-                }
-            );
-  
-            // ARQUIVAR HÁBITO
-            div.querySelector(
-                ".arquivar-habito"
-            ).addEventListener(
-                "click",
-                () => {
-            
-                    habito.arquivado = true;
-            
-                    salvarHabitos();
-            
-                    renderizar();
-            
-                }
-            );
-  
-            // EXCLUIR HÁBITO
-            div.querySelector(
-                ".excluir-habito"
-            ).addEventListener(
-                "click",
-                () => {
-            
-                    const confirmar =
-                        confirm(
-                            `Tem certeza que deseja excluir "${habito.nome}"?`
-                        );
-            
-                    if (!confirmar) {
-                        return;
-                    }
-            
-                    habitos =
-                        habitos.filter(
-                            item =>
-                                item.id !== habito.id
-                        );
-            
-                    salvarHabitos();
-            
-                    renderizar();
-            
-                    renderizarCalendario();
-            
-                }
-            );
-  
-            div.querySelector(
-                ".subir-habito"
-            ).addEventListener(
-                "click",
-                () => {
-            
-                    const indice =
-                        habitos.indexOf(habito);
-            
-                    if (indice > 0) {
-            
-                        [
-                            habitos[indice - 1],
-                            habitos[indice]
-                        ] = [
-                            habitos[indice],
-                            habitos[indice - 1]
-                        ];
-            
-                        salvarHabitos();
-            
-                        renderizar();
-            
-                    }
-            
-                }
-            );
-  
-            div.querySelector(
-                ".descer-habito"
-            ).addEventListener(
-                "click",
-                () => {
-            
-                    const indice =
-                        habitos.indexOf(habito);
-            
-                    if (
-                        indice <
-                        habitos.length - 1
-                    ) {
-            
-                        [
-                            habitos[indice],
-                            habitos[indice + 1]
-                        ] = [
-                            habitos[indice + 1],
-                            habitos[indice]
-                        ];
-            
-                        salvarHabitos();
-            
-                        renderizar();
-            
-                    }
-            
-                }
-            );   
-                
-                  lista.appendChild(div);
-      
-              }
+    lista.innerHTML = "";
+    const hoje = dataHoje();
+    habitos.forEach(
+      (habito, index) => {
+        if (habito.arquivado) {
+          return;
+        }
+
+        const concluidoHoje = habito.conclucoes && habito.conclucoes[hoje];
+        const div = document.createElement("div");
+        div.className = "habito";
+
+        if (concluidoHoje) {
+          div.classList.add(
+            "completed"
           );
-  
-      atualizarDashboard();
+        }
+
+        const sequenciaAtual = calcularSequenciaAtual(habito);
+        const maiorSequencia = calcularMaiorSequencia(habito);
+
+        div.innerHTML = `
+          <button
+            class="check ${
+              concluidoHoje
+                ? "completed"
+                : ""
+            }">
+          </button>
       
-      atualizarTreinoHoje();
+          <div class="conteudo-habito">
+            <div class="nome">
+              ${habito.nome}
+          
+              <div class="categoria">
+                ${habito.categoria}
+              </div>
+            </div>
+      
+            <div class="estatisticas-habito">
+              <span class="estatistica">
+                🔥 ${sequenciaAtual} dia${
+                  sequenciaAtual !== 1
+                    ? "s"
+                    : ""
+                }
+              </span>
   
+              <span class="estatistica">
+                🏆 ${maiorSequencia} dia${
+                  maiorSequencia !== 1
+                    ? "s"
+                    : ""
+                }
+              </span>
+            </div>
+          </div>
+        
+          <div class="acoes-habito">
+            <button class="subir-habito">↑</button>
+            <button class="descer-habito">↓</button>
+            <button class="editar-habito">✏️</button>
+            <button class="arquivar-habito">📦</button>
+            <button class="excluir-habito">🗑️</button>
+          </div>
+        `;
+
+        div.querySelector(
+          ".check"
+        ).addEventListener(
+          "click",
+          () => {
+            if (!habito.conclucoes) {
+              habito.conclucoes = {};
+            }
+
+            if (
+              habito.conclucoes[hoje]
+            ) {
+              delete habito.conclucoes[hoje];
+            } else {
+              habito.conclucoes[hoje] = true;
+            }
+
+            salvarHabitos();
+            renderizar();
+          }
+        );
+
+        // EDITAR HÁBITO
+        div.querySelector(
+          ".editar-habito"
+        ).addEventListener(
+          "click",
+          () => {
+            habitoEditando = habito;
+            input.value = habito.nome || "";
+            categoria.value = habito.categoria || "Pessoal";
+    
+            document.getElementById(
+              "tituloModal"
+            ).textContent = "Editar hábito";
+    
+            modal.classList.add(
+              "ativo"
+            );
+          }
+        );
+
+        // ARQUIVAR HÁBITO
+        div.querySelector(
+          ".arquivar-habito"
+        ).addEventListener(
+          "click",
+          () => {
+            habito.arquivado = true;
+            salvarHabitos();
+            renderizar();
+          }
+        );
+
+        // EXCLUIR HÁBITO
+        div.querySelector(
+          ".excluir-habito"
+        ).addEventListener(
+          "click",
+          () => {
+            const confirmar =
+            confirm(
+              `Tem certeza que deseja excluir "${habito.nome}"?`
+            );
+
+            if (!confirmar) {
+              return;
+            }
+    
+            habitos =
+            habitos.filter(
+              item =>
+                item.id !== habito.id
+            );
+    
+            salvarHabitos();
+            renderizar();
+            renderizarCalendario();
+          }
+        );
+
+        div.querySelector(
+          ".subir-habito"
+        ).addEventListener(
+          "click",
+          () => {
+            const indice = habitos.indexOf(habito);
+    
+            if (indice > 0) {
+              [
+                habitos[indice - 1],
+                habitos[indice]
+              ] = [
+                habitos[indice],
+                habitos[indice - 1]
+              ];
+  
+              salvarHabitos();
+              renderizar();
+            }
+          }
+        );
+
+        div.querySelector(
+          ".descer-habito"
+        ).addEventListener(
+          "click",
+          () => {
+            const indice = habitos.indexOf(habito);
+    
+            if (
+              indice <
+              habitos.length - 1
+            ) {
+              [
+                habitos[indice],
+                habitos[indice + 1]
+              ] = [
+                habitos[indice + 1],
+                habitos[indice]
+              ];
+  
+              salvarHabitos();
+              renderizar();
+            }
+          }
+        );   
+        lista.appendChild(div);
+      }
+    );
+  
+    atualizarDashboard();
+    atualizarTreinoHoje();
   }
   
-  // ==========================================
   // PROGRESSO
-  // ==========================================
   function atualizarProgresso() {
     const hoje = dataHoje();
-  
     const total = habitos.length;
-  
     const concluidos =
     habitos.filter(
       habito =>
       habito.conclucoes &&
       habito.conclucoes[hoje]
     ).length;
-  
     const porcentagem =
     total === 0
     ? 0
@@ -2168,476 +2081,285 @@ document.querySelectorAll(
     `${porcentagem}%`;
   }
   
-  // ==========================================
   // VARIÁVEL DO MÊS
-  // ==========================================
   let mesVisualizado =
-      new Date(
-          new Date().getFullYear(),
-          new Date().getMonth(),
-          1
-      );
+  new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    1
+  );
   
-  
-  // ==========================================
   // DIA SELECIONADO
-  // ==========================================
+  let diaSelecionado = dataHoje();
   
-  let diaSelecionado =
-      dataHoje();
-  
-  
-  // ==========================================
   // RENDERIZAR CALENDÁRIO
-  // ==========================================
-  
   function renderizarCalendario() {
-  
-      diasCalendario.innerHTML = "";
-  
-  
-      const ano =
-          mesVisualizado.getFullYear();
-  
-      const mes =
-          mesVisualizado.getMonth();
-  
-  
-      const nomeMes =
-          mesVisualizado.toLocaleDateString(
-              "pt-BR",
-              {
-                  month: "long",
-                  year: "numeric"
-              }
-          );
-  
-  
-      document.getElementById(
-          "mesAtual"
-      ).textContent =
-          nomeMes;
-  
-  
-      // Primeiro dia do mês
-  
-      const primeiroDia =
-          new Date(
-              ano,
-              mes,
-              1
-          ).getDay();
-  
-  
-      // Último dia do mês
-  
-      const ultimoDia =
-          new Date(
-              ano,
-              mes + 1,
-              0
-          ).getDate();
-  
-  
-      // Espaços antes do primeiro dia
-  
-      for (
-          let i = 0;
-          i < primeiroDia;
-          i++
-      ) {
-  
-          const vazio =
-              document.createElement("div");
-  
-          vazio.className =
-              "dia vazio";
-  
-          diasCalendario.appendChild(
-              vazio
-          );
-  
+    diasCalendario.innerHTML = "";
+
+    const ano = mesVisualizado.getFullYear();
+    const mes = mesVisualizado.getMonth();
+    const nomeMes =
+    mesVisualizado.toLocaleDateString(
+      "pt-BR",
+      {
+        month: "long",
+        year: "numeric"
       }
-  
-  
-      // Dias do mês
-  
-      for (
-          let dia = 1;
-          dia <= ultimoDia;
-          dia++
-      ) {
-  
-          const data =
-              criarData(
-                  ano,
-                  mes,
-                  dia
-              );
-  
-  
-          const elemento =
-              document.createElement("div");
-  
-  
-          elemento.className =
-              "dia";
-  
-  
-          elemento.textContent =
-              dia;
-  
-  
-          // ==================================
-          // VERIFICAR HÁBITOS DO DIA
-          // ==================================
-  
-          const quantidade =
-              habitos.filter(
-                  habito =>
-                      habito.conclucoes &&
-                      habito.conclucoes[data]
-              ).length;
-  
-  
-          if (quantidade > 0) {
-  
-              elemento.classList.add(
-                  "com-habitos"
-              );
-  
-          }
-  
-  
-          // ==================================
-          // HOJE
-          // ==================================
-  
-          if (data === dataHoje()) {
-  
-              elemento.classList.add(
-                  "hoje"
-              );
-  
-          }
-  
-  
-          // ==================================
-          // SELECIONADO
-          // ==================================
-  
-          if (data === diaSelecionado) {
-  
-              elemento.classList.add(
-                  "selecionado"
-              );
-  
-          }
-  
-  
-          // ==================================
-          // CLICAR NO DIA
-          // ==================================
-  
-          elemento.addEventListener(
-              "click",
-              () => {
-  
-                  diaSelecionado =
-                      data;
-  
-                  renderizarCalendario();
-  
-                  mostrarDetalhesDia();
-  
-              }
-          );
-  
-  
-          diasCalendario.appendChild(
-              elemento
-          );
-  
-      }
-  
-  
-      mostrarDetalhesDia();
-  
-  }
-  
-  
-  // ==========================================
-  // DETALHES DO DIA
-  // ==========================================
-  
-  function mostrarDetalhesDia() {
-  
-      detalhesDia.innerHTML = "";
-  
-  
+    );
+
+    document.getElementById("mesAtual").textContent = nomeMes;
+
+    // Primeiro dia do mês
+    const primeiroDia =
+    new Date(
+      ano,
+      mes,
+      1
+    ).getDay();
+
+    // Último dia do mês
+    const ultimoDia =
+    new Date(
+      ano,
+      mes + 1,
+      0
+    ).getDate();
+
+    // Espaços antes do primeiro dia
+    for (
+      let i = 0;
+      i < primeiroDia;
+      i++
+    ) {
+      const vazio = document.createElement("div");
+      vazio.className = "dia vazio";
+      diasCalendario.appendChild(vazio);
+    }
+
+    // Dias do mês
+    for (
+      let dia = 1;
+      dia <= ultimoDia;
+      dia++
+    ) {
       const data =
-          diaSelecionado;
-  
-  
-      const [ano, mes, dia] =
-          data.split("-");
-  
-  
-      const dataFormatada =
-          new Date(
-              Number(ano),
-              Number(mes) - 1,
-              Number(dia)
-          ).toLocaleDateString(
-              "pt-BR",
-              {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long"
-              }
-          );
-  
-  
-      const titulo =
-          document.createElement("h3");
-  
-  
-      titulo.textContent =
-          dataFormatada;
-  
-  
-      detalhesDia.appendChild(
-          titulo
+      criarData(
+        ano,
+        mes,
+        dia
       );
-  
-  
-      // ==================================
-      // HÁBITOS CONCLUÍDOS
-      // ==================================
-  
-      const concluidos =
-          habitos.filter(
-              habito =>
-                  habito.conclucoes &&
-                  habito.conclucoes[data]
-          );
-  
-  
-      // ==================================
-      // NENHUM
-      // ==================================
-  
-      if (concluidos.length === 0) {
-  
-          const mensagem =
-              document.createElement("p");
-  
-  
-          mensagem.className =
-              "sem-habitos";
-  
-  
-          mensagem.textContent =
-              "Nenhum hábito concluído neste dia.";
-  
-  
-          detalhesDia.appendChild(
-              mensagem
-          );
-  
-  
-          return;
-  
+
+      const elemento = document.createElement("div");
+      elemento.className = "dia";
+      elemento.textContent = dia;
+
+      // VERIFICAR HÁBITOS DO DIA
+      const quantidade =
+      habitos.filter(
+        habito =>
+          habito.conclucoes &&
+          habito.conclucoes[data]
+      ).length;
+
+
+      if (quantidade > 0) {
+        elemento.classList.add(
+          "com-habitos"
+        );
       }
-  
-  
-      // ==================================
-      // LISTA
-      // ==================================
-  
-      concluidos.forEach(
-          habito => {
-  
-              const div =
-                  document.createElement("div");
-  
-  
-              div.className =
-                  "habito-historico concluido";
-  
-  
-              div.textContent =
-                  `✓ ${habito.nome}`;
-  
-  
-              detalhesDia.appendChild(
-                  div
-              );
-  
-          }
+
+      // HOJE
+      if (data === dataHoje()) {
+        elemento.classList.add(
+          "hoje"
+        );
+      }
+
+      // SELECIONADO
+      if (data === diaSelecionado) {
+        elemento.classList.add(
+          "selecionado"
+        );
+      }
+
+      // CLICAR NO DIA
+      elemento.addEventListener(
+        "click",
+        () => {
+          diaSelecionado = data;
+          renderizarCalendario();
+          mostrarDetalhesDia();
+        }
       );
-  
+
+      diasCalendario.appendChild(elemento);
+    }
+    mostrarDetalhesDia();
   }
   
+  // DETALHES DO DIA
+  function mostrarDetalhesDia() {
+    detalhesDia.innerHTML = "";
+
+    const data = diaSelecionado;
+    const [ano, mes, dia] = data.split("-");
+    const dataFormatada =
+    new Date(
+      Number(ano),
+      Number(mes) - 1,
+      Number(dia)
+    ).toLocaleDateString(
+      "pt-BR",
+      {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      }
+    );
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = dataFormatada;
+    detalhesDia.appendChild(
+      titulo
+    );
+
+    // HÁBITOS CONCLUÍDOS
+    const concluidos =
+    habitos.filter(
+      habito =>
+        habito.conclucoes &&
+        habito.conclucoes[data]
+    );
+
+    // NENHUM
+    if (concluidos.length === 0) {
+      const mensagem = document.createElement("p");
+      mensagem.className = "sem-habitos";
+      mensagem.textContent = "Nenhum hábito concluído neste dia.";
+      detalhesDia.appendChild(
+        mensagem
+      );
+
+      return;
+    }
+
+    // LISTA
+    concluidos.forEach(
+      habito => {
+        const div = document.createElement("div");
+        div.className = "habito-historico concluido";
+        div.textContent = `✓ ${habito.nome}`;
+        detalhesDia.appendChild(div);
+      }
+    );
+  }
   
-  // ==========================================
   // MUDAR MÊS - ANTERIOR
-  // ==========================================
-  
   document.getElementById(
-      "mesAnterior"
+    "mesAnterior"
   ).addEventListener(
-      "click",
-      () => {
-  
-          mesVisualizado =
-              new Date(
-                  mesVisualizado.getFullYear(),
-                  mesVisualizado.getMonth() - 1,
-                  1
-              );
-  
-  
-          renderizarCalendario();
-  
-      }
+    "click",
+    () => {
+      mesVisualizado =
+        new Date(
+          mesVisualizado.getFullYear(),
+          mesVisualizado.getMonth() - 1,
+          1
+        );
+
+      renderizarCalendario();
+    }
   );
   
-  
-  // ==========================================
   // MUDAR MÊS - PRÓXIMO
-  // ==========================================
-  
   document.getElementById(
-      "mesProximo"
+    "mesProximo"
   ).addEventListener(
-      "click",
-      () => {
-  
-          mesVisualizado =
-              new Date(
-                  mesVisualizado.getFullYear(),
-                  mesVisualizado.getMonth() + 1,
-                  1
-              );
-  
-  
-          renderizarCalendario();
-  
-      }
+    "click",
+    () => {
+      mesVisualizado =
+        new Date(
+          mesVisualizado.getFullYear(),
+          mesVisualizado.getMonth() + 1,
+          1
+        );
+
+      renderizarCalendario();
+    }
   );
   
-  // ==========================================
   // CANCELAR NOVO HÁBITO
-  // ==========================================
   document.getElementById(
-      "cancelarHabito"
+    "cancelarHabito"
   ).addEventListener(
-      "click",
-      () => {
-          input.value = "";
-  
-          modal.classList.remove(
-              "ativo"
-          );
-  
-          habitoEditando = null;
-      }
+    "click",
+    () => {
+      input.value = "";
+
+      modal.classList.remove(
+        "ativo"
+      );
+
+      habitoEditando = null;
+    }
   );
   
   modal.addEventListener(
-      "click",
-      (evento) => {
-  
-          if (
-              evento.target === modal
-          ) {
-  
-              input.value = "";
-  
-              modal.classList.remove(
-                  "ativo"
-              );
-  
-              habitoEditando = null;
-  
-          }
-  
+    "click",
+    (evento) => {
+      if (
+        evento.target === modal
+      ) {
+        input.value = "";
+
+        modal.classList.remove(
+          "ativo"
+        );
+
+        habitoEditando = null;
       }
+    }
   );
   
-  // ==========================================
   // SALVAR HÁBITO
-  // ==========================================
   document.getElementById(
-      "salvarHabito"
+    "salvarHabito"
   ).addEventListener(
-      "click",
-      () => {
-  
-          const nome =
-              input.value.trim();
-  
-          if (nome === "") {
-              return;
-          }
-  
-          // EDITANDO UM HÁBITO EXISTENTE
-          if (habitoEditando) {
-  
-              habitoEditando.nome =
-                  nome;
-  
-              habitoEditando.categoria =
-                  categoria.value;
-  
-              habitoEditando =
-                  null;
-  
-          }
-  
-          // CRIANDO UM NOVO HÁBITO
-          else {
-  
-              habitos.push({
-  
-                  id:
-                      Date.now(),
-  
-                  nome:
-                      nome,
-  
-                  categoria:
-                      categoria.value,
-  
-                  arquivado:
-                      false,
-  
-                  conclucoes:
-                      {}
-  
-              });
-  
-          }
-  
-          salvarHabitos();
-  
-          input.value = "";
-  
-          modal.classList.remove(
-              "ativo"
-          );
-  
-          document.getElementById(
-              "tituloModal"
-          ).textContent =
-              "Novo hábito";
-  
-          renderizar();
-  
-          renderizarCalendario();
-  
+    "click",
+    () => {
+      const nome = input.value.trim();
+
+      if (nome === "") {
+          return;
       }
+
+      // EDITANDO UM HÁBITO EXISTENTE
+      if (habitoEditando) {
+        habitoEditando.nome = nome;
+        habitoEditando.categoria = categoria.value;
+        habitoEditando = null;
+      }
+
+      // CRIANDO UM NOVO HÁBITO
+      else {
+        habitos.push({
+          id: Date.now(),
+          nome: nome,
+          categoria: categoria.value,
+          arquivado: false,
+          conclucoes: {}
+        });
+      }
+      salvarHabitos();
+
+      input.value = "";
+
+      modal.classList.remove("ativo");
+      document.getElementById("tituloModal").textContent = "Novo hábito";
+
+      renderizar();
+      renderizarCalendario();
+    }
   );
   
   // INICIALIZAÇÃO
@@ -2654,25 +2376,25 @@ document.querySelectorAll(
   
   const atividadesEstudos = [
     {
-        chave: "programacao",
-        tempo: "tempoProgramacao",
-        meta: 60
+      chave: "programacao",
+      tempo: "tempoProgramacao",
+      meta: 60
     },
     {
-        chave: "digitacao",
-        tempo: "tempoDigitacao",
-        meta: 20
+      chave: "digitacao",
+      tempo: "tempoDigitacao",
+      meta: 20
     },
     {
-        chave: "ingles",
-        tempo: "tempoIngles",
-        meta: 15
+      chave: "ingles",
+      tempo: "tempoIngles",
+      meta: 15
     }
   ];
   
   function atualizarResumoEstudosTarde() {
     const estudos = JSON.parse(
-        localStorage.getItem("estudosTarde") || "{}"
+      localStorage.getItem("estudosTarde") || "{}"
     );
 
     const hoje = dataHoje();
@@ -2682,26 +2404,24 @@ document.querySelectorAll(
     let concluidas = 0;
 
     atividadesEstudos.forEach(atividade => {
+      const dados = registro[atividade.chave] || {
+        minutos: 0,
+        concluido: false
+      };
 
-        const dados = registro[atividade.chave] || {
-            minutos: 0,
-            concluido: false
-        };
+      const minutos = Number(dados.minutos) || 0;
 
-        const minutos = Number(dados.minutos) || 0;
+      const elementoTempo = document.getElementById(atividade.tempo);
 
-        const elementoTempo =
-            document.getElementById(atividade.tempo);
+      if (elementoTempo) {
+        elementoTempo.textContent = `${minutos} min`;
+      }
 
-        if (elementoTempo) {
-            elementoTempo.textContent = `${minutos} min`;
-        }
+      tempoTotal += minutos;
 
-        tempoTotal += minutos;
-
-        if (minutos >= atividade.meta) {
-            concluidas++;
-        }
+      if (minutos >= atividade.meta) {
+        concluidas++;
+      }
     });
 
     document.getElementById("tempoTotalEstudos").textContent =
@@ -2714,43 +2434,158 @@ document.querySelectorAll(
   // REGISTRAR TEMPO AUTOMATICAMENTE
   document.querySelectorAll(".btn-tempo-estudo").forEach(botao => {
     botao.addEventListener("click", () => {
+      const atividade = botao.dataset.atividade;
+      const minutosAdicionar = Number(botao.dataset.minutos);
 
-        const atividade = botao.dataset.atividade;
-        const minutosAdicionar = Number(botao.dataset.minutos);
+      const hoje = dataHoje();
 
-        const hoje = dataHoje();
+      let estudos = JSON.parse(
+        localStorage.getItem("estudosTarde") || "{}"
+      );
 
-        let estudos = JSON.parse(
-            localStorage.getItem("estudosTarde") || "{}"
-        );
+      if (!estudos[hoje]) {
+        estudos[hoje] = {};
+      }
 
-        if (!estudos[hoje]) {
-            estudos[hoje] = {};
-        }
+      if (!estudos[hoje][atividade]) {
+        estudos[hoje][atividade] = {
+          minutos: 0,
+          concluido: false
+        };
+      }
 
-        if (!estudos[hoje][atividade]) {
-            estudos[hoje][atividade] = {
-                minutos: 0,
-                concluido: false
-            };
-        }
+      const registro = estudos[hoje][atividade];
 
-        const registro = estudos[hoje][atividade];
+      registro.minutos += minutosAdicionar;
 
-        registro.minutos += minutosAdicionar;
+      registro.concluido = registro.minutos >= metasEstudos[atividade];
 
-        registro.concluido =
-            registro.minutos >= metasEstudos[atividade];
+      localStorage.setItem(
+        "estudosTarde",
+        JSON.stringify(estudos)
+      );
 
-        localStorage.setItem(
-            "estudosTarde",
-            JSON.stringify(estudos)
-        );
-
-        atualizarResumoEstudosTarde();
+      atualizarResumoEstudosTarde();
     });
   });
-  
+  atualizarResumoEstudosTarde();
+
+  // ABRIR E FECHAR CARTÕES DE ESTUDO
+  document.querySelectorAll(".cabecalho-atividade").forEach(botao => {
+    botao.addEventListener("click", () => {
+      const cartao = botao.closest(".atividade-estudo");
+      const conteudo = cartao.querySelector(".conteudo-atividade");
+      const seta = botao.querySelector(".seta-atividade");
+
+      conteudo.hidden = !conteudo.hidden;
+
+      if (seta) {
+        seta.textContent = conteudo.hidden ? "⌄" : "⌃";
+      }
+    });
+  });
+
+ // SALVAR REGISTROS DOS ESTUDOS DA TARDE
+  // Carregar os últimos dados salvos nos formulários
+  function carregarFormulariosEstudos() {
+    const estudos = JSON.parse(
+      localStorage.getItem("estudosTarde") || "{}"
+    );
+
+    const hoje = dataHoje();
+    const registroDia = estudos[hoje] || {};
+
+    document.querySelectorAll(".atividade-estudo").forEach(cartao => {
+      const atividade = cartao.dataset.atividade;
+      const registro = registroDia[atividade];
+
+      if (!registro) return;
+
+      cartao.querySelectorAll("[data-campo]").forEach(campo => {
+        const chave = campo.dataset.campo;
+
+        if (registro[chave] !== undefined) {
+          campo.value = registro[chave];
+        }
+      });
+    });
+  }
+
+  // Salvar ao clicar no botão
+  document.querySelectorAll(".btn-salvar-registro").forEach(botao => {
+    botao.addEventListener("click", () => {
+      const atividade = botao.dataset.atividade;
+      const cartao = botao.closest(".atividade-estudo");
+
+      const campoTempo = cartao.querySelector(".input-tempo-atividade");
+      const minutos = Number(campoTempo.value);
+
+      if (!Number.isFinite(minutos) || minutos <= 0) {
+        alert("Informe o tempo estudado em minutos.");
+        campoTempo.focus();
+        return;
+      }
+
+      const campos = {};
+
+      cartao.querySelectorAll("[data-campo]").forEach(campo => {
+        campos[campo.dataset.campo] = campo.value.trim();
+      });
+
+      const hoje = dataHoje();
+
+      const estudos = JSON.parse(
+        localStorage.getItem("estudosTarde") || "{}"
+      );
+
+      if (!estudos[hoje]) {
+        estudos[hoje] = {};
+      }
+
+      if (!estudos[hoje][atividade]) {
+        estudos[hoje][atividade] = {
+          minutos: 0,
+          concluido: false
+        };
+      }
+
+      const registro = estudos[hoje][atividade];
+
+      // Somar os minutos ao total existente
+      registro.minutos = (Number(registro.minutos) || 0) + minutos;
+
+      // Atualizar o status da meta
+      registro.concluido = registro.minutos >= metasEstudos[atividade];
+
+      // Manter um histórico de cada salvamento
+      if (!Array.isArray(registro.registros)) {
+        registro.registros = [];
+      }
+
+      registro.registros.push({
+        minutos: minutos,
+        campos: campos,
+        dataHora: new Date().toISOString()
+      });
+
+      // Guardar também as informações mais recentes
+      Object.assign(registro, campos);
+
+      localStorage.setItem(
+        "estudosTarde",
+        JSON.stringify(estudos)
+      );
+
+      campoTempo.value = "";
+
+      atualizarResumoEstudosTarde();
+
+      alert("Registro salvo com sucesso!");
+    });
+  });
+
+  // Restaurar os formulários e atualizar o resumo
+  carregarFormulariosEstudos();
   atualizarResumoEstudosTarde();
 
 // ========================================
@@ -5445,6 +5280,7 @@ document.querySelectorAll(
 // ========================================
 // MÓDULO DE TREINO
 // ========================================
+
   // PARTE DE TREINO
   function atualizarTreinoHoje() {
     const diaSemana = new Date().getDay();
@@ -6675,7 +6511,6 @@ document.querySelectorAll(
 // ==========================================
 // MÓDULO DE FINANÇAS
 // ==========================================
-
   // DADOS PRINCIPAIS
   let movimentacoesFinanceiras = JSON.parse(localStorage.getItem("movimentacoesFinanceirasV2")) || [];
   let modelosFinanceiros = JSON.parse(localStorage.getItem("modelosFinanceirosV2")) || [];
@@ -7048,9 +6883,9 @@ document.querySelectorAll(
 
   tipoDespesa.addEventListener("change", () => {
     areaParcelamento.style.display =
-      tipoDespesa.value === "parcelada"
-        ? "block"
-        : "none";
+    tipoDespesa.value === "parcelada"
+    ? "block"
+    : "none";
   });
 
   // SALVAR MOVIMENTAÇÃO
@@ -7074,28 +6909,27 @@ document.querySelectorAll(
       quantidadeParcelas.value
     );
 
-
     if (
-        !descricao ||
-        !Number.isFinite(valor) ||
-        valor <= 0 ||
-        !data
+      !descricao ||
+      !Number.isFinite(valor) ||
+      valor <= 0 ||
+      !data
     ) {
-        alert("Preencha a descrição, o valor e a data.");
-        return;
+      alert("Preencha a descrição, o valor e a data.");
+      return;
     }
 
     if (ehSaida && !vencimento) {
-        alert("Informe o vencimento da conta.");
-        return;
+      alert("Informe o vencimento da conta.");
+      return;
     }
 
     if (
-        modalidade === "parcelada" &&
-        (!Number.isInteger(parcelas) || parcelas < 2)
+      modalidade === "parcelada" &&
+      (!Number.isInteger(parcelas) || parcelas < 2)
     ) {
-        alert("Informe pelo menos 2 parcelas.");
-        return;
+      alert("Informe pelo menos 2 parcelas.");
+      return;
     }
 
     // EDITAR MOVIMENTAÇÃO EXISTENTE
@@ -7143,8 +6977,8 @@ document.querySelectorAll(
 
     // CRIAR MODELO DE RECORRÊNCIA OU PARCELAMENTO
     if (
-        ehSaida &&
-        (modalidade === "mensal" || modalidade === "parcelada")
+      ehSaida &&
+      (modalidade === "mensal" || modalidade === "parcelada")
     ) {
       const modelo = {
         id: gerarIdFinanceiro(),
@@ -7229,8 +7063,8 @@ document.querySelectorAll(
       }
 
       const parcela = item.parcelaAtual
-          ? ` • ${item.parcelaAtual}/${item.quantidadeParcelas} parcelas`
-          : "";
+      ? ` • ${item.parcelaAtual}/${item.quantidadeParcelas} parcelas`
+      : "";
 
       elemento.innerHTML = `
         ${item.tipo === "saida"
@@ -8380,23 +8214,14 @@ function renderizarFichaMeta() {
     // ======================================
     // RELACIONAMENTOS
     // ======================================
-
     const nomesRelacionados = {
-
-        habitos: "✅ Hábitos",
-
-        treino: "🏋️ Treino",
-
-        alimentacao: "🍽️ Alimentação",
-
-        estudos: "📚 Estudos",
-
-        trabalho: "💼 Trabalho",
-
-        financas: "💰 Finanças",
-
-        leitura: "📖 Leitura"
-
+      habitos: "✅ Hábitos",
+      treino: "🏋️ Treino",
+      alimentacao: "🍽️ Alimentação",
+      estudos: "📚 Estudos",
+      trabalho: "💼 Trabalho",
+      financas: "💰 Finanças",
+      leitura: "📖 Leitura"
     };
 
 
