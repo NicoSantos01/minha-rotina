@@ -4587,6 +4587,861 @@ document.querySelectorAll(
   console.log("TESTE PRÓXIMAS ATIVIDADES");
   renderizarProximasAtividades();
 
+// ==========================================
+// MÓDULO DE LEITURA
+// ==========================================
+  let livrosLeitura = JSON.parse(localStorage.getItem("livrosLeitura")) || [];
+
+  const btnNovoLivroLeitura = document.getElementById("btnNovoLivroLeitura");
+  const modalNovoLivroLeitura = document.getElementById("modalNovoLivroLeitura");
+  const nomeLivroLeitura = document.getElementById("nomeLivroLeitura");
+  const autorLivroLeitura = document.getElementById("autorLivroLeitura");
+  const totalPaginasLivroLeitura = document.getElementById("totalPaginasLivroLeitura");
+  const paginaAtualLivroLeitura = document.getElementById("paginaAtualLivroLeitura");
+  const dataInicioLivroLeitura = document.getElementById("dataInicioLivroLeitura");
+  const btnCancelarNovoLivroLeitura = document.getElementById("btnCancelarNovoLivroLeitura");
+  const btnSalvarNovoLivroLeitura = document.getElementById("btnSalvarNovoLivroLeitura");
+  
+  // ABRIR MODAL  
+  btnNovoLivroLeitura.addEventListener(
+    "click",
+    () => {
+      nomeLivroLeitura.value = "";
+      autorLivroLeitura.value = "";
+      totalPaginasLivroLeitura.value = "";
+      paginaAtualLivroLeitura.value = 0;
+      dataInicioLivroLeitura.value = obterDataHoje();
+      modalNovoLivroLeitura.style.display = "flex";
+    }
+  );
+  
+  // CANCELAR
+  btnCancelarNovoLivroLeitura.addEventListener(
+    "click",
+    () => {
+      modalNovoLivroLeitura.style.display = "none";
+    }
+  );
+  
+  // SALVAR LIVRO
+  btnSalvarNovoLivroLeitura.addEventListener(
+    "click",
+    () => {
+      const nome = nomeLivroLeitura.value.trim();
+      const autor = autorLivroLeitura.value.trim();
+      const totalPaginas = Number(totalPaginasLivroLeitura.value);
+      const paginaAtual = Number(paginaAtualLivroLeitura.value);
+      const dataInicio = dataInicioLivroLeitura.value;
+
+      if (!nome) {
+        alert(
+          "Digite o nome do livro."
+        );
+        return;
+      }
+
+      if (!totalPaginas || totalPaginas <= 0) {
+        alert(
+          "Digite o total de páginas."
+        );
+        return;
+      }
+
+      if (
+        paginaAtual < 0 ||
+        paginaAtual > totalPaginas
+      ) {
+        alert(
+          "A página atual precisa estar entre 0 e o total de páginas."
+        );
+        return;
+      }
+
+      const progresso = Math.round((paginaAtual / totalPaginas) * 100);
+      const novoLivro = {
+        id: Date.now(),
+        nome: nome,
+        autor: autor,
+        totalPaginas: totalPaginas,
+        paginaAtual: paginaAtual,
+        progresso: progresso,
+        dataInicio: dataInicio,
+        dataConclusao: null,
+        status: paginaAtual >= totalPaginas
+            ? "concluido"
+            : paginaAtual > 0
+              ? "em_andamento"
+              : "nao_iniciado",
+        historico: []
+      };
+
+      livrosLeitura.push(novoLivro);
+
+      localStorage.setItem(
+        "livrosLeitura",
+        JSON.stringify(
+          livrosLeitura
+        )
+      );
+
+      modalNovoLivroLeitura.style.display = "none";
+
+      renderizarLivrosLeitura();
+      atualizarResumoLeituraRotina();
+    }
+  );
+
+  // RENDERIZAR LIVROS
+  function renderizarLivrosLeitura() {
+    const lista = document.getElementById("listaLivrosLeitura");
+    const livroAtual = document.getElementById("livroAtualLeitura");
+
+    if (!lista || !livroAtual) {
+      return;
+    }
+
+    lista.innerHTML = "";
+    livroAtual.innerHTML = "";
+
+    // NENHUM LIVRO
+    if (livrosLeitura.length === 0) {
+      livroAtual.innerHTML = `
+        <p class="estado-vazio-leitura">
+          Nenhum livro em andamento.
+        </p>
+      `;
+
+      lista.innerHTML = `
+        <p class="estado-vazio-leitura">
+          Nenhum livro cadastrado.
+        </p>
+      `;
+      return;
+    }
+
+    // LIVRO ATUAL
+    const livroAtualLeitura = livrosLeitura.find(livro => livro.status === "em_andamento");
+
+    if (livroAtualLeitura) {
+      livroAtual.innerHTML = `
+        <div class="card-livro-atual">
+          <h3>
+            📖 ${livroAtualLeitura.nome}
+          </h3>
+
+          ${
+            livroAtualLeitura.autor
+              ? `
+                  <p>
+                    ✍️ ${livroAtualLeitura.autor}
+                  </p>
+                `
+              : ""
+          }
+
+          <p>
+            📄
+            ${livroAtualLeitura.paginaAtual}
+            /
+            ${livroAtualLeitura.totalPaginas}
+            páginas
+          </p>
+
+          <div class="progresso-leitura">
+            <div
+              class="barra-progresso-leitura"
+              style="
+                  width: ${livroAtualLeitura.progresso}%;
+              "
+            ></div>
+          </div>
+
+          <strong>
+            ${livroAtualLeitura.progresso}%
+            concluído
+          </strong>
+
+          <button
+            class="btn-atualizar-progresso-leitura"
+            data-id="${livroAtualLeitura.id}"
+          >
+            📖 Atualizar progresso
+          </button>
+        </div>
+      `;
+    } else {
+      livroAtual.innerHTML = `
+        <p class="estado-vazio-leitura">
+          Nenhum livro em andamento.
+        </p>
+      `;
+    }
+
+    // LISTA DE LIVROS
+    livrosLeitura.forEach(
+      livro => {
+        const item =
+        document.createElement(
+          "div"
+        );
+
+        item.className = "item-livro-leitura";
+
+        let statusTexto = "⚪ Não iniciado";
+
+        if (
+          livro.status ===
+          "em_andamento"
+        ) {
+          statusTexto =
+            "🟡 Em andamento";
+        } else if (
+          livro.status ===
+          "concluido"
+        ) {
+          statusTexto = "🟢 Concluído";
+        }
+
+        item.innerHTML = `
+          <div>
+            <strong>
+              ${livro.nome}
+            </strong>
+  
+            ${
+              livro.autor
+              ? `
+                  <p>
+                    ${livro.autor}
+                  </p>
+                `
+              : ""
+            }
+  
+            <p>
+              📄
+              ${livro.paginaAtual}
+              /
+              ${livro.totalPaginas}
+              páginas
+              ·
+              ${livro.progresso}%
+            </p>
+  
+            <span>
+              ${statusTexto}
+            </span>
+             
+            <div class="acoes-livro-leitura">
+              <button
+                class="btn-menu-livro-leitura"
+                data-id="${livro.id}"
+                aria-label="Opções do livro"
+                aria-expanded="false"
+              >
+                ⋮
+              </button>
+            
+              <div
+                class="menu-livro-leitura"
+                hidden
+              >
+                <button
+                  class="btn-editar-livro-leitura"
+                  data-id="${livro.id}"
+                >
+                  Editar
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        lista.appendChild(
+          item
+        );
+      }
+    );
+  }
+
+  // MENU DE OPÇÕES DOS LIVROS
+  document.addEventListener("click", evento => {
+    const botaoMenu = evento.target.closest(
+      ".btn-menu-livro-leitura"
+    );
+
+    // Clique nos três pontinhos
+    if (botaoMenu) {
+      const acoes = botaoMenu.closest(
+        ".acoes-livro-leitura"
+      );
+
+      const menu = acoes.querySelector(
+        ".menu-livro-leitura"
+      );
+
+      const vaiAbrir = menu.hidden;
+
+      // Fecha os outros menus
+      document.querySelectorAll(
+        ".menu-livro-leitura"
+      ).forEach(outroMenu => {
+        outroMenu.hidden = true;
+      });
+
+      document.querySelectorAll(
+        ".btn-menu-livro-leitura"
+      ).forEach(outroBotao => {
+        outroBotao.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      });
+
+      // Abre ou fecha o menu clicado
+      menu.hidden = !vaiAbrir;
+
+      botaoMenu.setAttribute(
+        "aria-expanded",
+        String(vaiAbrir)
+      );
+
+      return;
+    }
+
+    // Fecha o menu ao clicar fora dele
+    if (!evento.target.closest(".acoes-livro-leitura")) {
+      document.querySelectorAll(
+        ".menu-livro-leitura"
+      ).forEach(menu => {
+        menu.hidden = true;
+      });
+
+      document.querySelectorAll(
+        ".btn-menu-livro-leitura"
+      ).forEach(botao => {
+        botao.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+      });
+    }
+  });
+
+
+  // ABRIR, FECHAR E SALVAR MODAL DE EDIÇÃO DO LIVRO
+
+  const modalEditarLivro = document.getElementById(
+    "modalEditarLivroLeitura"
+  );
+
+  const formEditarLivro = document.getElementById(
+    "formEditarLivroLeitura"
+  );
+
+  function fecharModalLivroLeitura() {
+    modalEditarLivro.hidden = true;
+  }
+
+  // Abrir o modal ao clicar em Editar
+  document.addEventListener("click", evento => {
+    const botao = evento.target.closest(
+      ".btn-editar-livro-leitura"
+    );
+
+    if (!botao) return;
+
+    const id = Number(botao.dataset.id);
+
+    const livro = livrosLeitura.find(
+      item => item.id === id
+    );
+
+    if (!livro) return;
+
+    document.getElementById("editarLivroId").value =
+      livro.id;
+
+    document.getElementById("editarLivroNome").value =
+      livro.nome || "";
+
+    document.getElementById("editarLivroAutor").value =
+      livro.autor || "";
+
+    document.getElementById("editarLivroPaginaAtual").value =
+      livro.paginaAtual ?? 0;
+
+    document.getElementById("editarLivroTotalPaginas").value =
+      livro.totalPaginas ?? 1;
+
+    // Fecha o menu dos três pontinhos
+    document.querySelectorAll(
+      ".menu-livro-leitura"
+    ).forEach(menu => {
+      menu.hidden = true;
+    });
+
+    modalEditarLivro.hidden = false;
+
+    document.getElementById("editarLivroNome").focus();
+  });
+
+  // Fechar pelo botão X
+  document.getElementById(
+    "fecharModalEditarLivro"
+  ).addEventListener("click", fecharModalLivroLeitura);
+
+  // Fechar pelo botão Cancelar
+  document.getElementById(
+    "cancelarEdicaoLivro"
+  ).addEventListener("click", fecharModalLivroLeitura);
+
+  // Fechar clicando no fundo escuro
+  modalEditarLivro.addEventListener("click", evento => {
+    if (evento.target === modalEditarLivro) {
+      fecharModalLivroLeitura();
+    }
+  });
+
+  // Salvar alterações
+  formEditarLivro.addEventListener("submit", evento => {
+    evento.preventDefault();
+
+    const id = Number(
+      document.getElementById("editarLivroId").value
+    );
+
+    const livro = livrosLeitura.find(
+      item => item.id === id
+    );
+
+    if (!livro) return;
+
+    const nome = document.getElementById(
+      "editarLivroNome"
+    ).value.trim();
+
+    const autor = document.getElementById(
+      "editarLivroAutor"
+    ).value.trim();
+
+    const paginaAtual = Number(
+      document.getElementById("editarLivroPaginaAtual").value
+    );
+
+    const totalPaginas = Number(
+      document.getElementById("editarLivroTotalPaginas").value
+    );
+
+    if (
+      !nome ||
+      !Number.isInteger(paginaAtual) ||
+      !Number.isInteger(totalPaginas) ||
+      paginaAtual < 0 ||
+      totalPaginas < 1 ||
+      paginaAtual > totalPaginas
+    ) {
+      alert("Confira o nome e as páginas informadas.");
+      return;
+    }
+
+    livro.nome = nome;
+    livro.autor = autor;
+    livro.paginaAtual = paginaAtual;
+    livro.totalPaginas = totalPaginas;
+
+    livro.progresso = Math.round(
+      (paginaAtual / totalPaginas) * 100
+    );
+
+    // Atualiza o status conforme o progresso
+    if (paginaAtual >= totalPaginas) {
+      livro.status = "concluido";
+      livro.dataConclusao =
+        livro.dataConclusao || obterDataHojeTrabalho();
+    } else if (paginaAtual > 0) {
+      livro.status = "em_andamento";
+      delete livro.dataConclusao;
+    } else {
+      livro.status = "nao_iniciado";
+      delete livro.dataConclusao;
+    }
+
+    localStorage.setItem(
+      "livrosLeitura",
+      JSON.stringify(livrosLeitura)
+    );
+
+    // Atualiza o nome no card da última leitura, se for esse livro
+    const ultimaLeitura = JSON.parse(
+      localStorage.getItem("ultimaLeituraRotina") || "null"
+    );
+
+    if (ultimaLeitura?.livroId === livro.id) {
+      ultimaLeitura.nome = livro.nome;
+
+      localStorage.setItem(
+        "ultimaLeituraRotina",
+        JSON.stringify(ultimaLeitura)
+      );
+    }
+
+    renderizarLivrosLeitura();
+    atualizarResumoLeituraRotina();
+    fecharModalLivroLeitura();
+  });
+
+  
+  // ATUALIZAR PROGRESSO DA LEITURA COM MODAL
+  const modalProgressoLeitura = document.getElementById(
+    "modalProgressoLeitura"
+  );
+
+  const formProgressoLeitura = document.getElementById(
+    "formProgressoLeitura"
+  );
+
+  function fecharModalProgresso() {
+    modalProgressoLeitura.hidden = true;
+  }
+
+  function atualizarVisualProgressoModal(livro) {
+    const percentual = Math.round(
+      (livro.paginaAtual / livro.totalPaginas) * 100
+    );
+
+    document.getElementById(
+      "percentualProgressoModal"
+    ).textContent = `${percentual}%`;
+
+    document.getElementById(
+      "barraProgressoModal"
+    ).style.width = `${percentual}%`;
+
+    document.getElementById(
+      "paginasProgressoModal"
+    ).textContent =
+      `${livro.paginaAtual} de ${livro.totalPaginas} páginas`;
+
+    document.getElementById(
+      "novaPaginaProgresso"
+    ).max = livro.totalPaginas;
+
+    document.getElementById(
+      "ajudaPaginaProgresso"
+    ).textContent =
+      `Informe um número de 0 a ${livro.totalPaginas}.`;
+  }
+
+  // Abrir modal
+  document.addEventListener("click", evento => {
+    const botao = evento.target.closest(
+      ".btn-atualizar-progresso-leitura"
+    );
+
+    if (!botao) return;
+
+    const id = Number(botao.dataset.id);
+
+    const livro = livrosLeitura.find(
+      item => item.id === id
+    );
+
+    if (!livro) return;
+
+    document.getElementById(
+      "progressoLivroId"
+    ).value = livro.id;
+
+    document.getElementById(
+      "nomeLivroProgresso"
+    ).textContent = livro.nome;
+
+    document.getElementById(
+      "novaPaginaProgresso"
+    ).value = livro.paginaAtual;
+
+    atualizarVisualProgressoModal(livro);
+
+    modalProgressoLeitura.hidden = false;
+
+    document.getElementById(
+      "novaPaginaProgresso"
+    ).focus();
+  });
+
+  // Atualizar a prévia quando a página for alterada
+  document.getElementById(
+    "novaPaginaProgresso"
+  ).addEventListener("input", evento => {
+    const id = Number(
+      document.getElementById("progressoLivroId").value
+    );
+
+    const livro = livrosLeitura.find(
+      item => item.id === id
+    );
+
+    if (!livro) return;
+
+    const pagina = Number(evento.target.value);
+
+    if (
+      evento.target.value === "" ||
+      !Number.isInteger(pagina) ||
+      pagina < 0 ||
+      pagina > livro.totalPaginas
+    ) {
+      return;
+    }
+
+    const previa = {
+      ...livro,
+      paginaAtual: pagina,
+      progresso: Math.round(
+        (pagina / livro.totalPaginas) * 100
+      )
+    };
+
+    atualizarVisualProgressoModal(previa);
+  });
+
+  // Fechar modal
+  document.getElementById(
+    "fecharModalProgressoLeitura"
+  ).addEventListener("click", fecharModalProgresso);
+
+  document.getElementById(
+    "cancelarModalProgresso"
+  ).addEventListener("click", fecharModalProgresso);
+
+  modalProgressoLeitura.addEventListener("click", evento => {
+    if (evento.target === modalProgressoLeitura) {
+      fecharModalProgresso();
+    }
+  });
+
+  // Salvar progresso
+  formProgressoLeitura.addEventListener("submit", evento => {
+    evento.preventDefault();
+
+    const id = Number(
+      document.getElementById("progressoLivroId").value
+    );
+
+    const livro = livrosLeitura.find(
+      item => item.id === id
+    );
+
+    if (!livro) return;
+
+    const campoPagina = document.getElementById(
+      "novaPaginaProgresso"
+    );
+
+    const pagina = Number(campoPagina.value);
+
+    if (
+      campoPagina.value.trim() === "" ||
+      !Number.isInteger(pagina) ||
+      pagina < 0 ||
+      pagina > livro.totalPaginas
+    ) {
+      alert(
+        `Digite uma página entre 0 e ${livro.totalPaginas}.`
+      );
+      return;
+    }
+
+    livro.paginaAtual = pagina;
+
+    livro.progresso = Math.round(
+      (pagina / livro.totalPaginas) * 100
+    );
+
+    const hoje = obterDataHojeTrabalho();
+
+    if (!livro.historico) {
+      livro.historico = [];
+    }
+
+    const registroExistente = livro.historico.find(
+      registro => registro.data === hoje
+    );
+
+    if (registroExistente) {
+      registroExistente.pagina = pagina;
+      registroExistente.progresso = livro.progresso;
+    } else {
+      livro.historico.push({
+        data: hoje,
+        pagina: pagina,
+        progresso: livro.progresso
+      });
+    }
+
+    if (pagina >= livro.totalPaginas) {
+      livro.status = "concluido";
+      livro.dataConclusao = hoje;
+    } else if (pagina > 0) {
+      livro.status = "em_andamento";
+      delete livro.dataConclusao;
+    } else {
+      livro.status = "nao_iniciado";
+      delete livro.dataConclusao;
+    }
+
+    localStorage.setItem(
+      "ultimaLeituraRotina",
+      JSON.stringify({
+        livroId: livro.id,
+        nome: livro.nome,
+        data: hoje,
+        hora: new Date().toLocaleTimeString("pt-BR", {
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      })
+    );
+
+    localStorage.setItem(
+      "livrosLeitura",
+      JSON.stringify(livrosLeitura)
+    );
+
+    renderizarLivrosLeitura();
+    atualizarResumoLeituraRotina();
+    fecharModalProgresso();
+  });
+
+
+  // RENDERIZAR HISTÓRICO DE LEITURA
+  function renderizarHistoricoLeitura() {
+      const container =
+          document.getElementById(
+            "historicoLeitura"
+          );
+  
+      if (!container) {
+        return;
+      }
+  
+      container.innerHTML = "";
+  
+  
+      // ENCONTRAR LIVROS COM HISTÓRICO
+      const livrosComHistorico =
+          livrosLeitura.filter(
+              livro =>
+                  livro.historico &&
+                  livro.historico.length > 0
+          );
+  
+  
+      if (livrosComHistorico.length === 0) {
+  
+          container.innerHTML = `
+              <p class="estado-vazio-leitura">
+                  Nenhum registro de leitura.
+              </p>
+          `;
+  
+          return;
+      }
+  
+  
+    // MOSTRAR HISTÓRICO DE CADA LIVRO
+    livrosComHistorico.forEach(
+      livro => {
+        const bloco =
+        document.createElement(
+            "div"
+        );
+
+        bloco.className = "bloco-historico-livro";
+
+        bloco.innerHTML = `
+          <h4>
+            📖 ${livro.nome}
+          </h4>
+        `;
+
+        const registros =
+        [...livro.historico].sort(
+          (a, b) =>
+          b.data.localeCompare(
+            a.data
+          )
+        );
+
+        registros.forEach(
+          registro => {
+            const item =
+            document.createElement(
+              "div"
+            );
+
+            item.className = "item-historico-leitura";
+
+            const [ano, mes, dia] = registro.data.split("-");
+
+            const dataFormatada = `${dia}/${mes}/${ano}`;
+
+            item.innerHTML = `
+              <div>
+                <strong>
+                  📅 ${dataFormatada}
+                </strong>
+
+                <p>
+                  📄 Página
+                  ${registro.pagina}
+                  ·
+                  ${registro.progresso}%
+                </p>
+              </div>
+            `;
+
+            bloco.appendChild(
+              item
+            );
+          }
+        );
+
+        container.appendChild(
+            bloco
+        );
+      }
+    );  
+  }
+  
+  renderizarLivrosLeitura();
+  renderizarHistoricoLeitura();
+  atualizarResumoLeituraRotina();
+
+  // RESUMO DE LEITURA NOS HÁBITOS
+  function atualizarResumoLeituraRotina() {
+    const resumo = document.getElementById(
+      "statusLeituraRotina"
+    );
+
+    if (!resumo) return;
+
+    const ultimaLeitura = JSON.parse(
+      localStorage.getItem("ultimaLeituraRotina") || "null"
+    );
+
+    if (!ultimaLeitura) {
+      resumo.textContent = "Nenhuma leitura registrada";
+      return;
+    }
+
+    resumo.textContent =
+      `${ultimaLeitura.nome} · ${ultimaLeitura.hora}`;
+  }
+  
+  atualizarResumoLeituraRotina();
+
 // ========================================
 // MÓDULO DE TREINO
 // ========================================
@@ -6656,990 +7511,6 @@ document.querySelectorAll(
   migrarDadosFinanceiros();
   processarViradaMes();
   renderizarFinancas();
-
-
-
-// ==========================================
-// MÓDULO DE TRABALHO
-// ==========================================
-  
-
-// ==========================================
-// MÓDULO DE LEITURA
-// ==========================================
-  let livrosLeitura =
-    JSON.parse(
-      localStorage.getItem("livrosLeitura")
-    ) || [];
-  
-  const btnNovoLivroLeitura =
-    document.getElementById(
-      "btnNovoLivroLeitura"
-    );
-  
-  const modalNovoLivroLeitura =
-    document.getElementById(
-      "modalNovoLivroLeitura"
-    );
-  
-  const nomeLivroLeitura =
-    document.getElementById(
-      "nomeLivroLeitura"
-    );
-  
-  const autorLivroLeitura =
-    document.getElementById(
-      "autorLivroLeitura"
-    );
-  
-  const totalPaginasLivroLeitura =
-    document.getElementById(
-      "totalPaginasLivroLeitura"
-    );
-  
-  const paginaAtualLivroLeitura =
-    document.getElementById(
-      "paginaAtualLivroLeitura"
-    );
-  
-  const dataInicioLivroLeitura =
-    document.getElementById(
-      "dataInicioLivroLeitura"
-    );
-  
-  const btnCancelarNovoLivroLeitura =
-    document.getElementById(
-      "btnCancelarNovoLivroLeitura"
-    );
-  
-  const btnSalvarNovoLivroLeitura =
-    document.getElementById(
-      "btnSalvarNovoLivroLeitura"
-    );
-  
-  
-  // ABRIR MODAL  
-  btnNovoLivroLeitura.addEventListener(
-    "click",
-    () => {
-
-      nomeLivroLeitura.value = "";
-      autorLivroLeitura.value = "";
-      totalPaginasLivroLeitura.value = "";
-      paginaAtualLivroLeitura.value = 0;
-
-      dataInicioLivroLeitura.value =
-        obterDataHojeTrabalho();
-
-      modalNovoLivroLeitura.style.display =
-        "flex";
-    }
-  );
-  
-  
-  // CANCELAR
-  btnCancelarNovoLivroLeitura.addEventListener(
-    "click",
-    () => {
-
-      modalNovoLivroLeitura.style.display =
-        "none";
-
-    }
-  );
-  
-  
-  // SALVAR LIVRO
-  btnSalvarNovoLivroLeitura.addEventListener(
-    "click",
-    () => {
-
-      const nome =
-        nomeLivroLeitura.value.trim();
-
-      const autor =
-        autorLivroLeitura.value.trim();
-
-      const totalPaginas =
-        Number(
-            totalPaginasLivroLeitura.value
-        );
-
-      const paginaAtual =
-        Number(
-            paginaAtualLivroLeitura.value
-        );
-
-      const dataInicio =
-        dataInicioLivroLeitura.value;
-
-
-      if (!nome) {
-
-        alert(
-            "Digite o nome do livro."
-        );
-
-        return;
-      }
-
-
-      if (!totalPaginas || totalPaginas <= 0) {
-
-        alert(
-            "Digite o total de páginas."
-        );
-
-        return;
-      }
-
-
-      if (
-        paginaAtual < 0 ||
-        paginaAtual > totalPaginas
-      ) {
-
-        alert(
-          "A página atual precisa estar entre 0 e o total de páginas."
-        );
-
-          return;
-      }
-
-
-      const progresso =
-        Math.round(
-          (
-            paginaAtual /
-            totalPaginas
-          ) * 100
-        );
-
-
-      const novoLivro = {
-        id: Date.now(),
-
-        nome: nome,
-
-        autor: autor,
-
-        totalPaginas:
-          totalPaginas,
-
-        paginaAtual:
-          paginaAtual,
-
-        progresso:
-          progresso,
-
-        dataInicio:
-          dataInicio,
-
-        dataConclusao:
-          null,
-
-        status:
-          paginaAtual >= totalPaginas
-            ? "concluido"
-            : paginaAtual > 0
-              ? "em_andamento"
-              : "nao_iniciado",
-
-        historico:
-          []
-
-      };
-
-      livrosLeitura.push(
-        novoLivro
-      );
-
-      localStorage.setItem(
-        "livrosLeitura",
-        JSON.stringify(
-          livrosLeitura
-        )
-      );
-
-      modalNovoLivroLeitura.style.display =
-        "none";
-
-      renderizarLivrosLeitura();
-      atualizarResumoLeituraRotina();
-
-    }
-  );
-
-  // RENDERIZAR LIVROS
-  function renderizarLivrosLeitura() {
-    const lista =
-      document.getElementById(
-        "listaLivrosLeitura"
-      );
-
-    const livroAtual =
-      document.getElementById(
-        "livroAtualLeitura"
-      );
-
-    if (!lista || !livroAtual) {
-      return;
-    }
-
-
-    lista.innerHTML = "";
-    livroAtual.innerHTML = "";
-
-
-    // NENHUM LIVRO
-    if (livrosLeitura.length === 0) {
-
-      livroAtual.innerHTML = `
-        <p class="estado-vazio-leitura">
-          Nenhum livro em andamento.
-        </p>
-      `;
-
-      lista.innerHTML = `
-        <p class="estado-vazio-leitura">
-          Nenhum livro cadastrado.
-        </p>
-      `;
-
-      return;
-    }
-
-
-    // LIVRO ATUAL
-    const livroAtualLeitura =
-      livrosLeitura.find(
-        livro =>
-          livro.status ===
-          "em_andamento"
-      );
-
-
-    if (livroAtualLeitura) {
-      
-      livroAtual.innerHTML = `
-        <div class="card-livro-atual">
-          <h3>
-            📖 ${livroAtualLeitura.nome}
-          </h3>
-
-          ${
-            livroAtualLeitura.autor
-              ? `
-                  <p>
-                    ✍️ ${livroAtualLeitura.autor}
-                  </p>
-                `
-              : ""
-          }
-
-          <p>
-            📄
-            ${livroAtualLeitura.paginaAtual}
-            /
-            ${livroAtualLeitura.totalPaginas}
-            páginas
-          </p>
-
-          <div class="progresso-leitura">
-            <div
-              class="barra-progresso-leitura"
-              style="
-                  width: ${livroAtualLeitura.progresso}%;
-              "
-            ></div>
-          </div>
-
-          <strong>
-            ${livroAtualLeitura.progresso}%
-            concluído
-          </strong>
-
-          <button
-            class="btn-atualizar-progresso-leitura"
-            data-id="${livroAtualLeitura.id}"
-          >
-            📖 Atualizar progresso
-          </button>
-        </div>
-      `;
-
-    } else {
-      livroAtual.innerHTML = `
-        <p class="estado-vazio-leitura">
-          Nenhum livro em andamento.
-        </p>
-      `;
-    }
-
-    // LISTA DE LIVROS
-    livrosLeitura.forEach(
-      livro => {
-        const item =
-        document.createElement(
-          "div"
-        );
-
-        item.className = "item-livro-leitura";
-
-        let statusTexto = "⚪ Não iniciado";
-
-        if (
-          livro.status ===
-          "em_andamento"
-        ) {
-          statusTexto =
-            "🟡 Em andamento";
-        } else if (
-          livro.status ===
-          "concluido"
-        ) {
-          statusTexto = "🟢 Concluído";
-        }
-
-        item.innerHTML = `
-          <div>
-            <strong>
-              ${livro.nome}
-            </strong>
-  
-            ${
-              livro.autor
-              ? `
-                  <p>
-                    ${livro.autor}
-                  </p>
-                `
-              : ""
-            }
-  
-            <p>
-              📄
-              ${livro.paginaAtual}
-              /
-              ${livro.totalPaginas}
-              páginas
-              ·
-              ${livro.progresso}%
-            </p>
-  
-            <span>
-              ${statusTexto}
-            </span>
-             
-            <div class="acoes-livro-leitura">
-              <button
-                class="btn-menu-livro-leitura"
-                data-id="${livro.id}"
-                aria-label="Opções do livro"
-                aria-expanded="false"
-              >
-                ⋮
-              </button>
-            
-              <div
-                class="menu-livro-leitura"
-                hidden
-              >
-                <button
-                  class="btn-editar-livro-leitura"
-                  data-id="${livro.id}"
-                >
-                  Editar
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-
-        lista.appendChild(
-          item
-        );
-      }
-    );
-  }
-
-  // MENU DE OPÇÕES DOS LIVROS
-  document.addEventListener("click", evento => {
-    const botaoMenu = evento.target.closest(
-      ".btn-menu-livro-leitura"
-    );
-
-    // Clique nos três pontinhos
-    if (botaoMenu) {
-      const acoes = botaoMenu.closest(
-        ".acoes-livro-leitura"
-      );
-
-      const menu = acoes.querySelector(
-        ".menu-livro-leitura"
-      );
-
-      const vaiAbrir = menu.hidden;
-
-      // Fecha os outros menus
-      document.querySelectorAll(
-        ".menu-livro-leitura"
-      ).forEach(outroMenu => {
-        outroMenu.hidden = true;
-      });
-
-      document.querySelectorAll(
-        ".btn-menu-livro-leitura"
-      ).forEach(outroBotao => {
-        outroBotao.setAttribute(
-          "aria-expanded",
-          "false"
-        );
-      });
-
-      // Abre ou fecha o menu clicado
-      menu.hidden = !vaiAbrir;
-
-      botaoMenu.setAttribute(
-        "aria-expanded",
-        String(vaiAbrir)
-      );
-
-      return;
-    }
-
-    // Fecha o menu ao clicar fora dele
-    if (!evento.target.closest(".acoes-livro-leitura")) {
-      document.querySelectorAll(
-        ".menu-livro-leitura"
-      ).forEach(menu => {
-        menu.hidden = true;
-      });
-
-      document.querySelectorAll(
-        ".btn-menu-livro-leitura"
-      ).forEach(botao => {
-        botao.setAttribute(
-          "aria-expanded",
-          "false"
-        );
-      });
-    }
-  });
-
-
-  // ABRIR, FECHAR E SALVAR MODAL DE EDIÇÃO DO LIVRO
-
-  const modalEditarLivro = document.getElementById(
-    "modalEditarLivroLeitura"
-  );
-
-  const formEditarLivro = document.getElementById(
-    "formEditarLivroLeitura"
-  );
-
-  function fecharModalLivroLeitura() {
-    modalEditarLivro.hidden = true;
-  }
-
-  // Abrir o modal ao clicar em Editar
-  document.addEventListener("click", evento => {
-    const botao = evento.target.closest(
-      ".btn-editar-livro-leitura"
-    );
-
-    if (!botao) return;
-
-    const id = Number(botao.dataset.id);
-
-    const livro = livrosLeitura.find(
-      item => item.id === id
-    );
-
-    if (!livro) return;
-
-    document.getElementById("editarLivroId").value =
-      livro.id;
-
-    document.getElementById("editarLivroNome").value =
-      livro.nome || "";
-
-    document.getElementById("editarLivroAutor").value =
-      livro.autor || "";
-
-    document.getElementById("editarLivroPaginaAtual").value =
-      livro.paginaAtual ?? 0;
-
-    document.getElementById("editarLivroTotalPaginas").value =
-      livro.totalPaginas ?? 1;
-
-    // Fecha o menu dos três pontinhos
-    document.querySelectorAll(
-      ".menu-livro-leitura"
-    ).forEach(menu => {
-      menu.hidden = true;
-    });
-
-    modalEditarLivro.hidden = false;
-
-    document.getElementById("editarLivroNome").focus();
-  });
-
-  // Fechar pelo botão X
-  document.getElementById(
-    "fecharModalEditarLivro"
-  ).addEventListener("click", fecharModalLivroLeitura);
-
-  // Fechar pelo botão Cancelar
-  document.getElementById(
-    "cancelarEdicaoLivro"
-  ).addEventListener("click", fecharModalLivroLeitura);
-
-  // Fechar clicando no fundo escuro
-  modalEditarLivro.addEventListener("click", evento => {
-    if (evento.target === modalEditarLivro) {
-      fecharModalLivroLeitura();
-    }
-  });
-
-  // Salvar alterações
-  formEditarLivro.addEventListener("submit", evento => {
-    evento.preventDefault();
-
-    const id = Number(
-      document.getElementById("editarLivroId").value
-    );
-
-    const livro = livrosLeitura.find(
-      item => item.id === id
-    );
-
-    if (!livro) return;
-
-    const nome = document.getElementById(
-      "editarLivroNome"
-    ).value.trim();
-
-    const autor = document.getElementById(
-      "editarLivroAutor"
-    ).value.trim();
-
-    const paginaAtual = Number(
-      document.getElementById("editarLivroPaginaAtual").value
-    );
-
-    const totalPaginas = Number(
-      document.getElementById("editarLivroTotalPaginas").value
-    );
-
-    if (
-      !nome ||
-      !Number.isInteger(paginaAtual) ||
-      !Number.isInteger(totalPaginas) ||
-      paginaAtual < 0 ||
-      totalPaginas < 1 ||
-      paginaAtual > totalPaginas
-    ) {
-      alert("Confira o nome e as páginas informadas.");
-      return;
-    }
-
-    livro.nome = nome;
-    livro.autor = autor;
-    livro.paginaAtual = paginaAtual;
-    livro.totalPaginas = totalPaginas;
-
-    livro.progresso = Math.round(
-      (paginaAtual / totalPaginas) * 100
-    );
-
-    // Atualiza o status conforme o progresso
-    if (paginaAtual >= totalPaginas) {
-      livro.status = "concluido";
-      livro.dataConclusao =
-        livro.dataConclusao || obterDataHojeTrabalho();
-    } else if (paginaAtual > 0) {
-      livro.status = "em_andamento";
-      delete livro.dataConclusao;
-    } else {
-      livro.status = "nao_iniciado";
-      delete livro.dataConclusao;
-    }
-
-    localStorage.setItem(
-      "livrosLeitura",
-      JSON.stringify(livrosLeitura)
-    );
-
-    // Atualiza o nome no card da última leitura, se for esse livro
-    const ultimaLeitura = JSON.parse(
-      localStorage.getItem("ultimaLeituraRotina") || "null"
-    );
-
-    if (ultimaLeitura?.livroId === livro.id) {
-      ultimaLeitura.nome = livro.nome;
-
-      localStorage.setItem(
-        "ultimaLeituraRotina",
-        JSON.stringify(ultimaLeitura)
-      );
-    }
-
-    renderizarLivrosLeitura();
-    atualizarResumoLeituraRotina();
-    fecharModalLivroLeitura();
-  });
-
-  
-  // ATUALIZAR PROGRESSO DA LEITURA COM MODAL
-  const modalProgressoLeitura = document.getElementById(
-    "modalProgressoLeitura"
-  );
-
-  const formProgressoLeitura = document.getElementById(
-    "formProgressoLeitura"
-  );
-
-  function fecharModalProgresso() {
-    modalProgressoLeitura.hidden = true;
-  }
-
-  function atualizarVisualProgressoModal(livro) {
-    const percentual = Math.round(
-      (livro.paginaAtual / livro.totalPaginas) * 100
-    );
-
-    document.getElementById(
-      "percentualProgressoModal"
-    ).textContent = `${percentual}%`;
-
-    document.getElementById(
-      "barraProgressoModal"
-    ).style.width = `${percentual}%`;
-
-    document.getElementById(
-      "paginasProgressoModal"
-    ).textContent =
-      `${livro.paginaAtual} de ${livro.totalPaginas} páginas`;
-
-    document.getElementById(
-      "novaPaginaProgresso"
-    ).max = livro.totalPaginas;
-
-    document.getElementById(
-      "ajudaPaginaProgresso"
-    ).textContent =
-      `Informe um número de 0 a ${livro.totalPaginas}.`;
-  }
-
-  // Abrir modal
-  document.addEventListener("click", evento => {
-    const botao = evento.target.closest(
-      ".btn-atualizar-progresso-leitura"
-    );
-
-    if (!botao) return;
-
-    const id = Number(botao.dataset.id);
-
-    const livro = livrosLeitura.find(
-      item => item.id === id
-    );
-
-    if (!livro) return;
-
-    document.getElementById(
-      "progressoLivroId"
-    ).value = livro.id;
-
-    document.getElementById(
-      "nomeLivroProgresso"
-    ).textContent = livro.nome;
-
-    document.getElementById(
-      "novaPaginaProgresso"
-    ).value = livro.paginaAtual;
-
-    atualizarVisualProgressoModal(livro);
-
-    modalProgressoLeitura.hidden = false;
-
-    document.getElementById(
-      "novaPaginaProgresso"
-    ).focus();
-  });
-
-  // Atualizar a prévia quando a página for alterada
-  document.getElementById(
-    "novaPaginaProgresso"
-  ).addEventListener("input", evento => {
-    const id = Number(
-      document.getElementById("progressoLivroId").value
-    );
-
-    const livro = livrosLeitura.find(
-      item => item.id === id
-    );
-
-    if (!livro) return;
-
-    const pagina = Number(evento.target.value);
-
-    if (
-      evento.target.value === "" ||
-      !Number.isInteger(pagina) ||
-      pagina < 0 ||
-      pagina > livro.totalPaginas
-    ) {
-      return;
-    }
-
-    const previa = {
-      ...livro,
-      paginaAtual: pagina,
-      progresso: Math.round(
-        (pagina / livro.totalPaginas) * 100
-      )
-    };
-
-    atualizarVisualProgressoModal(previa);
-  });
-
-  // Fechar modal
-  document.getElementById(
-    "fecharModalProgressoLeitura"
-  ).addEventListener("click", fecharModalProgresso);
-
-  document.getElementById(
-    "cancelarModalProgresso"
-  ).addEventListener("click", fecharModalProgresso);
-
-  modalProgressoLeitura.addEventListener("click", evento => {
-    if (evento.target === modalProgressoLeitura) {
-      fecharModalProgresso();
-    }
-  });
-
-  // Salvar progresso
-  formProgressoLeitura.addEventListener("submit", evento => {
-    evento.preventDefault();
-
-    const id = Number(
-      document.getElementById("progressoLivroId").value
-    );
-
-    const livro = livrosLeitura.find(
-      item => item.id === id
-    );
-
-    if (!livro) return;
-
-    const campoPagina = document.getElementById(
-      "novaPaginaProgresso"
-    );
-
-    const pagina = Number(campoPagina.value);
-
-    if (
-      campoPagina.value.trim() === "" ||
-      !Number.isInteger(pagina) ||
-      pagina < 0 ||
-      pagina > livro.totalPaginas
-    ) {
-      alert(
-        `Digite uma página entre 0 e ${livro.totalPaginas}.`
-      );
-      return;
-    }
-
-    livro.paginaAtual = pagina;
-
-    livro.progresso = Math.round(
-      (pagina / livro.totalPaginas) * 100
-    );
-
-    const hoje = obterDataHojeTrabalho();
-
-    if (!livro.historico) {
-      livro.historico = [];
-    }
-
-    const registroExistente = livro.historico.find(
-      registro => registro.data === hoje
-    );
-
-    if (registroExistente) {
-      registroExistente.pagina = pagina;
-      registroExistente.progresso = livro.progresso;
-    } else {
-      livro.historico.push({
-        data: hoje,
-        pagina: pagina,
-        progresso: livro.progresso
-      });
-    }
-
-    if (pagina >= livro.totalPaginas) {
-      livro.status = "concluido";
-      livro.dataConclusao = hoje;
-    } else if (pagina > 0) {
-      livro.status = "em_andamento";
-      delete livro.dataConclusao;
-    } else {
-      livro.status = "nao_iniciado";
-      delete livro.dataConclusao;
-    }
-
-    localStorage.setItem(
-      "ultimaLeituraRotina",
-      JSON.stringify({
-        livroId: livro.id,
-        nome: livro.nome,
-        data: hoje,
-        hora: new Date().toLocaleTimeString("pt-BR", {
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-      })
-    );
-
-    localStorage.setItem(
-      "livrosLeitura",
-      JSON.stringify(livrosLeitura)
-    );
-
-    renderizarLivrosLeitura();
-    atualizarResumoLeituraRotina();
-    fecharModalProgresso();
-  });
-
-
-  // RENDERIZAR HISTÓRICO DE LEITURA
-  function renderizarHistoricoLeitura() {
-      const container =
-          document.getElementById(
-            "historicoLeitura"
-          );
-  
-      if (!container) {
-        return;
-      }
-  
-      container.innerHTML = "";
-  
-  
-      // ENCONTRAR LIVROS COM HISTÓRICO
-      const livrosComHistorico =
-          livrosLeitura.filter(
-              livro =>
-                  livro.historico &&
-                  livro.historico.length > 0
-          );
-  
-  
-      if (livrosComHistorico.length === 0) {
-  
-          container.innerHTML = `
-              <p class="estado-vazio-leitura">
-                  Nenhum registro de leitura.
-              </p>
-          `;
-  
-          return;
-      }
-  
-  
-    // MOSTRAR HISTÓRICO DE CADA LIVRO
-    livrosComHistorico.forEach(
-      livro => {
-        const bloco =
-        document.createElement(
-            "div"
-        );
-
-        bloco.className = "bloco-historico-livro";
-
-        bloco.innerHTML = `
-          <h4>
-            📖 ${livro.nome}
-          </h4>
-        `;
-
-        const registros =
-        [...livro.historico].sort(
-          (a, b) =>
-          b.data.localeCompare(
-            a.data
-          )
-        );
-
-        registros.forEach(
-          registro => {
-            const item =
-            document.createElement(
-              "div"
-            );
-
-            item.className = "item-historico-leitura";
-
-            const [ano, mes, dia] = registro.data.split("-");
-
-            const dataFormatada = `${dia}/${mes}/${ano}`;
-
-            item.innerHTML = `
-              <div>
-                <strong>
-                  📅 ${dataFormatada}
-                </strong>
-
-                <p>
-                  📄 Página
-                  ${registro.pagina}
-                  ·
-                  ${registro.progresso}%
-                </p>
-              </div>
-            `;
-
-            bloco.appendChild(
-              item
-            );
-          }
-        );
-
-        container.appendChild(
-            bloco
-        );
-      }
-    );  
-  }
-  
-  renderizarLivrosLeitura();
-  renderizarHistoricoLeitura();
-  atualizarResumoLeituraRotina();
-
-  // RESUMO DE LEITURA NOS HÁBITOS
-  function atualizarResumoLeituraRotina() {
-    const resumo = document.getElementById(
-      "statusLeituraRotina"
-    );
-
-    if (!resumo) return;
-
-    const ultimaLeitura = JSON.parse(
-      localStorage.getItem("ultimaLeituraRotina") || "null"
-    );
-
-    if (!ultimaLeitura) {
-      resumo.textContent = "Nenhuma leitura registrada";
-      return;
-    }
-
-    resumo.textContent =
-      `${ultimaLeitura.nome} · ${ultimaLeitura.hora}`;
-  }
-  
-  atualizarResumoLeituraRotina();
 
 // ==========================================
 // METAS
