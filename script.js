@@ -51,6 +51,51 @@ btnCriarConta.addEventListener("click", () => {
   mensagemAuth.textContent = "";
 });
 
+const btnEsqueciSenha = document.getElementById("btnEsqueciSenha");
+const mensagemRecuperacaoSenha = document.getElementById("mensagemRecuperacaoSenha");
+
+btnEsqueciSenha.addEventListener("click", async () => {
+
+  const email = authEmail.value.trim();
+
+  mensagemRecuperacaoSenha.textContent = "";
+
+  if (!email) {
+    mensagemRecuperacaoSenha.textContent =
+      "Digite seu e-mail para receber o link de recuperação.";
+    authEmail.focus();
+    return;
+  }
+
+  btnEsqueciSenha.disabled = true;
+  btnEsqueciSenha.textContent = "Enviando...";
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: window.location.origin +
+          window.location.pathname
+      }
+    );
+
+    if (error) throw error;
+
+    mensagemRecuperacaoSenha.textContent =
+      "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.";
+
+  } catch (erro) {
+    console.error("Erro ao solicitar recuperação:", erro);
+
+    mensagemRecuperacaoSenha.textContent =
+      "Não foi possível enviar o e-mail. Tente novamente.";
+  } finally {
+    btnEsqueciSenha.disabled = false;
+    btnEsqueciSenha.textContent = "Esqueci minha senha";
+  }
+
+});
+
 // ==========================================
 // CADASTRO E LOGIN — SUPABASE
 // ==========================================
@@ -254,6 +299,19 @@ const diasCalendario = document.getElementById("diasCalendario");
 const detalhesDia = document.getElementById("detalhesDia");
 const resumoHabitosDashboard = document.getElementById("resumoHabitosDashboard");
 const resumoAlimentacaoDashboard = document.getElementById("resumoAlimentacaoDashboard");
+const categoriaMeta = document.getElementById("categoriaMeta");
+
+// CAMPOS ESPECÍFICOS: TRANSIÇÃO
+const camposTransicaoMeta = document.getElementById("camposTransicaoMeta");
+const tipoMarcoTransicao = document.getElementById("tipoMarcoTransicao");
+const situacaoAtualTransicao = document.getElementById("situacaoAtualTransicao");
+const dataInicioTransicao = document.getElementById("dataInicioTransicao");
+
+// EXIBIR CAMPOS CONFORME A CATEGORIA
+categoriaMeta.addEventListener("change", () => {
+  camposTransicaoMeta.style.display =
+    categoriaMeta.value === "Transição" ? "block" : "none";
+});
 
 // ==========================================
 // SONO
@@ -767,37 +825,36 @@ function obterTrabalhoDoDia(data) {
 // ==========================================
 function obterFinancasDoDia(data) {
     const transacoesDoDia =
-        transacoes.filter(
-            transacao =>
-                transacao.data === data
-        );
+    transacoes.filter(
+      transacao =>
+        transacao.data === data
+    );
 
     const entradas =
-        transacoesDoDia
-            .filter(
-                transacao =>
-                    transacao.tipo === "entrada"
-            )
-            .reduce(
-                (total, transacao) =>
-                    total + Number(transacao.valor || 0),
-                0
-            );
+    transacoesDoDia
+    .filter(
+      transacao =>
+        transacao.tipo === "entrada"
+    )
+    .reduce(
+      (total, transacao) =>
+        total + Number(transacao.valor || 0),
+      0
+    );
 
     const saidas =
-        transacoesDoDia
-            .filter(
-                transacao =>
-                    transacao.tipo === "saida"
-            )
-            .reduce(
-                (total, transacao) =>
-                    total + Number(transacao.valor || 0),
-                0
-            );
+    transacoesDoDia
+    .filter(
+      transacao =>
+        transacao.tipo === "saida"
+    )
+    .reduce(
+      (total, transacao) =>
+        total + Number(transacao.valor || 0),
+      0
+    );
 
-    const saldo =
-        entradas - saidas;
+    const saldo = entradas - saidas;
 
     return {
 
@@ -1116,10 +1173,10 @@ function calcularMaiorSequencia(habito) {
 // DASHBOARD
 // ==========================================
 function atualizarDashboard() {
-    atualizarSequenciaGeral();
-    atualizarRecordeGeral();
-    atualizarDiasCumpridos();
-    atualizarAproveitamento();
+  atualizarSequenciaGeral();
+  atualizarRecordeGeral();
+  atualizarDiasCumpridos();
+  atualizarAproveitamento();
 }
 
 // ==========================================
@@ -5277,6 +5334,567 @@ document.querySelectorAll(
   
   atualizarResumoLeituraRotina();
 
+
+// ==========================================
+// MÓDULO DE SAÚDE MENTAL — NAVEGAÇÃO
+// ==========================================
+  const abasSaudeMental = document.querySelectorAll(".aba-saude");
+  const conteudosSaudeMental = document.querySelectorAll(".conteudo-aba-saude");
+
+  abasSaudeMental.forEach(aba => {
+    aba.addEventListener("click", () => {
+
+      const destino = aba.dataset.aba;
+
+      // Remove a seleção das abas
+      abasSaudeMental.forEach(item => {
+        item.classList.remove("ativa");
+      });
+
+      // Esconde todos os conteúdos
+      conteudosSaudeMental.forEach(conteudo => {
+        conteudo.classList.remove("ativa");
+      });
+
+      // Ativa a aba selecionada
+      aba.classList.add("ativa");
+
+      const conteudoSelecionado = document.getElementById(
+        "aba" + destino.charAt(0).toUpperCase() + destino.slice(1)
+      );
+
+      if (conteudoSelecionado) {
+        conteudoSelecionado.classList.add("ativa");
+      }
+
+    });
+  });
+
+
+  /* SAÚDE MENTAL — MEU DIÁRIO
+    SALVAMENTO LOCAL E HISTÓRICO */
+  (() => {
+    const CHAVE_DIARIO = "diarioSaudeMental";
+
+    const titulo = document.getElementById("tituloDiario");
+    const emocao = document.getElementById("emocaoDiario");
+    const texto = document.getElementById("textoDiario");
+    const botaoSalvar = document.getElementById("btnSalvarDiario");
+    const historico = document.getElementById("resultadosDiario");
+
+    const camposReflexao = [
+      "reflexaoDiario1",
+      "reflexaoDiario2",
+      "reflexaoDiario3",
+      "reflexaoDiario4"
+    ];
+
+    // Identifica se estamos criando ou editando um registro
+    let registroEditandoId = null;
+
+    // Verifica se os elementos existem
+    if (!titulo || !emocao || !texto || !botaoSalvar || !historico) {
+      console.warn("Elementos do diário não encontrados.");
+      return;
+    }
+
+    // Carrega os registros salvos
+    function obterRegistrosDiario() {
+      try {
+        const registros = JSON.parse(
+          localStorage.getItem(CHAVE_DIARIO) || "[]"
+        );
+
+        return Array.isArray(registros) ? registros : [];
+
+      } catch (erro) {
+        console.error("Erro ao carregar diário:", erro);
+        return [];
+      }
+    }
+
+    // Salva um novo registro
+    function salvarRegistroDiario() {
+      const conteudo = texto.value.trim();
+
+      const reflexoes = camposReflexao.map(id => {
+        return document.getElementById(id)?.value.trim() || "";
+      });
+
+      const possuiReflexao = reflexoes.some(resposta => resposta !== "");
+
+      if (!conteudo && !possuiReflexao) {
+        alert("Escreva algo no diário ou responda uma das perguntas.");
+        return;
+      }
+
+      const registros = obterRegistrosDiario();
+
+      if (registroEditandoId) {
+        const indice = registros.findIndex(
+          registro => registro.id === registroEditandoId
+        );
+
+        if (indice === -1) {
+          alert("Registro não encontrado.");
+          return;
+        }
+
+        registros[indice] = {
+          ...registros[indice],
+          titulo: titulo.value.trim(),
+          emocao: emocao.value,
+          texto: conteudo,
+          reflexoes: reflexoes
+        };
+      } else {
+        const novoRegistro = {
+          id: Date.now().toString(),
+          titulo: titulo.value.trim(),
+          emocao: emocao.value,
+          texto: conteudo,
+          reflexoes: reflexoes,
+          criadoEm: new Date().toISOString()
+        };
+
+        registros.push(novoRegistro);
+      }
+
+      try {
+        localStorage.setItem(
+          CHAVE_DIARIO,
+          JSON.stringify(registros)
+        );
+
+        limparFormularioDiario();
+        renderizarHistoricoDiario();
+
+        alert("Registro salvo com sucesso! 💚");
+
+      } catch (erro) {
+        console.error("Erro ao salvar diário:", erro);
+        alert("Não foi possível salvar o registro.");
+      }
+    }
+
+    // EDITAR REGISTRO DO DIÁRIO
+    function editarRegistroDiario(id) {
+      const registros = obterRegistrosDiario();
+      const registro = registros.find(
+        item => item.id === id
+      );
+
+      if (!registro) {
+        alert("Registro não encontrado.");
+        return;
+      }
+
+      registroEditandoId = id;
+
+      titulo.value = registro.titulo || "";
+      emocao.value = registro.emocao || "";
+      texto.value = registro.texto || "";
+
+      camposReflexao.forEach((campoId, indice) => {
+        const campo = document.getElementById(campoId);
+        if (campo) {
+          campo.value = registro.reflexoes?.[indice] || "";
+        }
+      });
+
+      botaoSalvar.textContent = "💾 Atualizar registro";
+      document.querySelector(".perguntas-diario").open = true;
+      document.getElementById("abaDiario").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    // Limpa os campos depois de salvar
+    function limparFormularioDiario() {
+      titulo.value = "";
+      emocao.value = "";
+      texto.value = "";
+
+      camposReflexao.forEach(id => {
+        const campo = document.getElementById(id);
+        if (campo) campo.value = "";
+      });
+
+      registroEditandoId = null;
+      botaoSalvar.textContent = "💾 Salvar registro";
+    }
+
+    // Cria um elemento de texto com segurança
+    function criarTextoDiario(tag, conteudo) {
+      const elemento = document.createElement(tag);
+      elemento.textContent = conteudo;
+
+      return elemento;
+    }
+
+    let paginaAtualDiario = 1;
+    const registrosPorPagina = 10; 
+
+    // RENDERIZAR E FILTRAR HISTÓRICO DO DIÁRIO
+    function renderizarHistoricoDiario() {
+      const registros = obterRegistrosDiario();
+
+      // CONTROLE DA PAGINAÇÃO
+      const registrosPorPagina = 10;
+
+      if (typeof paginaAtualDiario === "undefined") {
+        paginaAtualDiario = 1;
+      }
+
+      const pesquisa = document
+        .getElementById("pesquisaDiario")
+        .value.trim()
+        .toLocaleLowerCase("pt-BR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      const periodo = document.getElementById(
+        "filtroPeriodoDiario"
+      ).value;
+
+      const emocaoFiltro = document.getElementById(
+        "filtroEmocaoDiario"
+      ).value;
+
+      // DATA ATUAL
+      const agora = new Date();
+
+      // RESUMO GERAL
+      const inicioMes = new Date(
+        agora.getFullYear(),
+        agora.getMonth(),
+        1
+      );
+
+      const totalMes = registros.filter(registro => {
+        const data = new Date(registro.criadoEm);
+        return data >= inicioMes && data <= agora;
+      }).length;
+
+      document.getElementById("totalRegistrosDiario").textContent =
+        registros.length;
+
+      document.getElementById("registrosMesDiario").textContent =
+        totalMes;
+
+      // FILTRAR REGISTROS
+      const registrosFiltrados = registros.filter(registro => {
+
+        const data = new Date(registro.criadoEm);
+
+        if (isNaN(data.getTime())) return false;
+
+        // FILTRO DE PERÍODO
+        if (periodo === "mes") {
+          if (
+            data.getMonth() !== agora.getMonth() ||
+            data.getFullYear() !== agora.getFullYear()
+          ) {
+            return false;
+          }
+        }
+
+        if (periodo === "30dias") {
+          const limite = new Date(agora);
+          limite.setDate(agora.getDate() - 29);
+          limite.setHours(0, 0, 0, 0);
+
+          if (data < limite || data > agora) return false;
+        }
+
+        if (periodo === "ano") {
+          if (data.getFullYear() !== agora.getFullYear()) {
+            return false;
+          }
+        }
+
+        // FILTRO DE EMOÇÃO
+        if (
+          emocaoFiltro !== "todas" &&
+          registro.emocao !== emocaoFiltro
+        ) {
+          return false;
+        }
+
+        // PESQUISA EM TODO O CONTEÚDO
+        const reflexoes = Array.isArray(registro.reflexoes)
+          ? registro.reflexoes.join(" ")
+          : "";
+
+        const conteudoCompleto = [
+          registro.titulo,
+          registro.texto,
+          registro.emocao,
+          reflexoes
+        ].join(" ")
+          .toLocaleLowerCase("pt-BR")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+
+        if (!conteudoCompleto.includes(pesquisa)) {
+          return false;
+        }
+
+        return true;
+      });
+
+      // ORDEM: MAIS RECENTE PRIMEIRO
+      registrosFiltrados.sort((a, b) => {
+        return new Date(b.criadoEm) - new Date(a.criadoEm);
+      });
+
+      // PAGINAÇÃO
+      const totalPaginas = Math.ceil(
+        registrosFiltrados.length / registrosPorPagina
+      );
+
+      if (paginaAtualDiario > totalPaginas) {
+        paginaAtualDiario = Math.max(1, totalPaginas);
+      }
+
+      const inicioPagina =
+        (paginaAtualDiario - 1) * registrosPorPagina;
+
+      const registrosPagina = registrosFiltrados.slice(
+        inicioPagina,
+        inicioPagina + registrosPorPagina
+      );
+
+      historico.innerHTML = "";
+
+      if (registrosFiltrados.length === 0) {
+        historico.appendChild(
+          criarTextoDiario(
+            "p",
+            "Nenhum registro encontrado com esses filtros."
+          )
+        );
+        return;
+      }
+
+      // AGRUPAR REGISTROS POR MÊS E ANO
+      let mesAnoAtual = "";
+
+      registrosPagina.forEach(registro => {
+        const dataRegistro = new Date(registro.criadoEm);
+        const mesAno = dataRegistro.toLocaleDateString("pt-BR", {
+          month: "long",
+          year: "numeric"
+        });
+
+        if (mesAno !== mesAnoAtual) {
+          mesAnoAtual = mesAno;
+
+          const tituloMes = criarTextoDiario(
+            "h4",
+            mesAno.charAt(0).toUpperCase() + mesAno.slice(1)
+          );
+
+          historico.appendChild(tituloMes);
+        }
+
+        const card = document.createElement("div");
+        card.className = "card-registro-diario";
+
+        // CONTEÚDO DO REGISTRO
+        const conteudoRegistro = document.createElement("div");
+        conteudoRegistro.className = "conteudo-registro-diario";
+
+        const data = new Date(registro.criadoEm);
+
+        const dataFormatada = data.toLocaleString("pt-BR", {
+          dateStyle: "short",
+          timeStyle: "short"
+        });
+
+        conteudoRegistro.appendChild(
+          criarTextoDiario("small", "📅 " + dataFormatada)
+        );
+
+        if (registro.titulo) {
+          conteudoRegistro.appendChild(
+            criarTextoDiario("h4", registro.titulo)
+          );
+        }
+
+        if (registro.emocao) {
+          conteudoRegistro.appendChild(
+            criarTextoDiario("p", "Emoção: " + registro.emocao)
+          );
+        }
+
+        if (registro.texto) {
+          const paragrafo = criarTextoDiario("p", registro.texto);
+          paragrafo.style.whiteSpace = "pre-wrap";
+          conteudoRegistro.appendChild(paragrafo);
+        }
+
+        if (Array.isArray(registro.reflexoes)) {
+
+          const perguntas = [
+            "O que aconteceu hoje?",
+            "O que mais mexeu comigo?",
+            "O que eu gostaria de fazer diferente?",
+            "O que posso fazer por mim?"
+          ];
+
+          registro.reflexoes.forEach((resposta, indice) => {
+
+            if (resposta) {
+              conteudoRegistro.appendChild(
+                criarTextoDiario("strong", perguntas[indice])
+              );
+
+              const paragrafo = criarTextoDiario("p", resposta);
+              paragrafo.style.whiteSpace = "pre-wrap";
+
+              conteudoRegistro.appendChild(paragrafo);
+            }
+          });
+        }
+
+        card.appendChild(conteudoRegistro);
+
+        // EXPANDIR E RECOLHER
+        const botaoExpandir = document.createElement("button");
+
+        botaoExpandir.type = "button";
+        botaoExpandir.textContent = "👁️ Ver registro completo";
+
+        botaoExpandir.addEventListener("click", () => {
+
+          const expandido = conteudoRegistro.classList.toggle("expandido");
+
+          botaoExpandir.textContent = expandido
+            ? "🔼 Recolher registro"
+            : "👁️ Ver registro completo";
+
+        });
+
+        card.appendChild(botaoExpandir);
+
+        // EDITAR
+        const botaoEditar = document.createElement("button");
+
+        botaoEditar.type = "button";
+        botaoEditar.textContent = "✏️ Editar";
+
+        botaoEditar.addEventListener("click", () => {
+          editarRegistroDiario(registro.id);
+        });
+
+        card.appendChild(botaoEditar);
+
+        // EXCLUIR
+        const botaoExcluir = document.createElement("button");
+
+        botaoExcluir.type = "button";
+        botaoExcluir.textContent = "🗑️ Excluir";
+
+        botaoExcluir.addEventListener("click", () => {
+
+          const confirmar = confirm(
+            "Tem certeza que deseja excluir este registro?"
+          );
+
+          if (!confirmar) return;
+
+          const registrosAtualizados = obterRegistrosDiario().filter(
+            item => item.id !== registro.id
+          );
+
+          localStorage.setItem(
+            CHAVE_DIARIO,
+            JSON.stringify(registrosAtualizados)
+          );
+
+          renderizarHistoricoDiario();
+
+          if (registroEditandoId === registro.id) {
+            limparFormularioDiario();
+          }
+
+        });
+
+        card.appendChild(botaoExcluir);
+
+        historico.appendChild(card);
+      });
+
+      // NAVEGAÇÃO ENTRE PÁGINAS
+      const navegacao = document.createElement("div");
+      navegacao.className = "paginacao-diario";
+
+      const botaoAnterior = document.createElement("button");
+      botaoAnterior.type = "button";
+      botaoAnterior.textContent = "⬅️ Anterior";
+      botaoAnterior.disabled = paginaAtualDiario === 1;
+
+      botaoAnterior.addEventListener("click", () => {
+        if (paginaAtualDiario > 1) {
+          paginaAtualDiario--;
+          renderizarHistoricoDiario();
+        }
+      });
+
+      const indicadorPagina = criarTextoDiario(
+        "span",
+        `Página ${paginaAtualDiario} de ${totalPaginas}`
+      );
+
+      const botaoProxima = document.createElement("button");
+      botaoProxima.type = "button";
+      botaoProxima.textContent = "Próxima ➡️";
+      botaoProxima.disabled = paginaAtualDiario >= totalPaginas;
+
+      botaoProxima.addEventListener("click", () => {
+        if (paginaAtualDiario < totalPaginas) {
+          paginaAtualDiario++;
+          renderizarHistoricoDiario();
+        }
+      });
+
+      navegacao.appendChild(botaoAnterior);
+      navegacao.appendChild(indicadorPagina);
+      navegacao.appendChild(botaoProxima);
+
+      historico.appendChild(navegacao);
+    }
+
+    botaoSalvar.addEventListener("click", salvarRegistroDiario);
+
+    // ATUALIZA HISTÓRICO AO PESQUISAR
+    document.getElementById("pesquisaDiario")
+      .addEventListener("input", () => {
+        paginaAtualDiario = 1;
+        renderizarHistoricoDiario();
+      });
+
+    // FILTRO DE PERÍODO
+    document.getElementById("filtroPeriodoDiario")
+      .addEventListener("change", () => {
+        paginaAtualDiario = 1;
+        renderizarHistoricoDiario();
+      });
+
+    // FILTRO DE EMOÇÃO
+    document.getElementById("filtroEmocaoDiario")
+      .addEventListener("change", () => {
+        paginaAtualDiario = 1;
+        renderizarHistoricoDiario();
+      });
+
+    // CARREGA O HISTÓRICO
+    renderizarHistoricoDiario();
+  
+  })();
+
 // ========================================
 // MÓDULO DE TREINO
 // ========================================
@@ -7347,873 +7965,492 @@ document.querySelectorAll(
   renderizarFinancas();
 
 // ==========================================
-// METAS
+// MÓDULO DE METAS
 // ==========================================
-let metas = JSON.parse(localStorage.getItem("metas")) || [];
+  let metas = JSON.parse(localStorage.getItem("metas")) || [];
 
-// ==========================================
-// ELEMENTOS
-// ==========================================
-const btnNovaMeta = document.getElementById("btnNovaMeta");
-const modalNovaMeta = document.getElementById("modalNovaMeta");
-const btnCancelarMeta = document.getElementById("btnCancelarMeta");
-const btnCriarMeta = document.getElementById("btnCriarMeta");
-const listaMetas = document.getElementById("listaMetas");
-const tipoMeta = document.getElementById("tipoMeta");
-const camposNumeroMeta = document.getElementById("camposNumeroMeta");
-const campoPorcentagemMeta = document.getElementById("campoPorcentagemMeta");
-const camposQuantidadeMeta = document.getElementById("camposQuantidadeMeta");
-const btnAdicionarEtapa = document.getElementById("btnAdicionarEtapa");
-const listaEtapasMeta = document.getElementById("listaEtapasMeta");
+  // ELEMENTOS
+  const btnNovaMeta = document.getElementById("btnNovaMeta");
+  const modalNovaMeta = document.getElementById("modalNovaMeta");
+  const btnCancelarMeta = document.getElementById("btnCancelarMeta");
+  const btnCriarMeta = document.getElementById("btnCriarMeta");
+  const listaMetas = document.getElementById("listaMetas");
+  const tipoMeta = document.getElementById("tipoMeta");
+  const camposNumeroMeta = document.getElementById("camposNumeroMeta");
+  const campoPorcentagemMeta = document.getElementById("campoPorcentagemMeta");
+  const camposQuantidadeMeta = document.getElementById("camposQuantidadeMeta");
+  const btnAdicionarEtapa = document.getElementById("btnAdicionarEtapa");
+  const listaEtapasMeta = document.getElementById("listaEtapasMeta");
+  const filtroCategoriaMeta = document.getElementById("filtroCategoriaMeta");
 
-// ==========================================
-// ABRIR MODAL
-// ==========================================
+  // FILTRAR METAS POR CATEGORIA
+  filtroCategoriaMeta.addEventListener("change", () => {
+    renderizarMetas();
+  });
 
-btnNovaMeta.addEventListener("click", () => {
+  // ABRIR MODAL
+  btnNovaMeta.addEventListener("click", () => {
+    modalNovaMeta.classList.add("ativo");
 
-    modalNovaMeta.classList.add("aberto");
+    categoriaMeta.value = "Transição";
 
-});
+    camposTransicaoMeta.style.display = "block";
+  });
 
+  // FECHAR MODAL
+  btnCancelarMeta.addEventListener("click", () => {
+    modalNovaMeta.classList.remove("ativo");
+  });
 
-// ==========================================
-// FECHAR MODAL
-// ==========================================
-
-btnCancelarMeta.addEventListener("click", () => {
-
-    modalNovaMeta.classList.remove("aberto");
-
-});
-
-
-// ==========================================
-// TIPO DE PROGRESSO
-// ==========================================
-
-tipoMeta.addEventListener("change", () => {
-
+  // TIPO DE PROGRESSO
+  tipoMeta.addEventListener("change", () => {
     const tipo = tipoMeta.value;
 
     camposNumeroMeta.style.display =
-        tipo === "numero"
-            ? "block"
-            : "none";
+    tipo === "numero"
+        ? "block"
+        : "none";
 
     campoPorcentagemMeta.style.display =
-        tipo === "porcentagem"
-            ? "block"
-            : "none";
+    tipo === "porcentagem"
+        ? "block"
+        : "none";
 
     camposQuantidadeMeta.style.display =
-        tipo === "quantidade"
-            ? "block"
-            : "none";
+    tipo === "quantidade"
+        ? "block"
+        : "none";
+  });
 
-});
-
-
-// ==========================================
-// ETAPAS
-// ==========================================
-
-btnAdicionarEtapa.addEventListener("click", () => {
-
+  // ETAPAS
+  btnAdicionarEtapa.addEventListener("click", () => {
     const etapa = document.createElement("div");
 
     etapa.className = "etapa-meta";
 
     etapa.innerHTML = `
-        <input
-            type="text"
-            class="input-etapa-meta"
-            placeholder="Nome da etapa"
-        >
-
-        <button
-            type="button"
-            class="btn-remover-etapa"
-        >
-            ×
-        </button>
+      <input type="text" class="input-etapa-meta" placeholder="Nome da etapa">
+      <button type="button" class="btn-remover-etapa">×</button>
     `;
 
     etapa
-        .querySelector(".btn-remover-etapa")
-        .addEventListener("click", () => {
-
-            etapa.remove();
-
-        });
+    .querySelector(".btn-remover-etapa")
+    .addEventListener("click", () => {
+      etapa.remove();
+    });
 
     listaEtapasMeta.appendChild(etapa);
+  });
 
-});
-
-
-// ==========================================
-// CRIAR META
-// ==========================================
-
-btnCriarMeta.addEventListener("click", () => {
-
-    const nome =
-        document.getElementById("nomeMeta").value.trim();
+  // CRIAR META
+  btnCriarMeta.addEventListener("click", () => {
+    const nome = document.getElementById("nomeMeta").value.trim();
 
     if (!nome) {
-        alert("Digite o nome da meta.");
-        return;
+      alert("Digite o nome da meta.");
+      return;
     }
 
+    const descricao = document.getElementById("descricaoMeta").value.trim();
+    const categoria = categoriaMeta.value;
+    const tipo = document.getElementById("tipoMeta").value;
+    const prazo = document.getElementById("prazoMeta").value;
+    const status = document.getElementById("statusMeta").value;
 
-    const descricao =
-        document.getElementById("descricaoMeta").value.trim();
+    // DETALHES ESPECÍFICOS DA CATEGORIA
+    let detalhesCategoria = {};
 
-    const tipo =
-        document.getElementById("tipoMeta").value;
+    if (categoria === "Transição") {
+      detalhesCategoria = {
+        tipoMarco: tipoMarcoTransicao.value,
+        situacaoAtual: situacaoAtualTransicao.value.trim(),
+        dataInicio: dataInicioTransicao.value
+      };
+    }
 
-    const prazo =
-        document.getElementById("prazoMeta").value;
-
-    const status =
-        document.getElementById("statusMeta").value;
-
-
-    // ======================================
     // ETAPAS
-    // ======================================
-
     const etapas = [];
 
-    document
-        .querySelectorAll(".input-etapa-meta")
-        .forEach(input => {
+    document.querySelectorAll(".input-etapa-meta").forEach(input => {
+      const nomeEtapa = input.value.trim();
 
-            const nomeEtapa =
-                input.value.trim();
-
-            if (nomeEtapa) {
-
-                etapas.push({
-                    nome: nomeEtapa,
-                    concluida: false
-                });
-
-            }
-
+      if (nomeEtapa) {
+        etapas.push({
+          nome: nomeEtapa,
+          concluida: false
         });
+      }
+    });
 
-
-    // ======================================
     // RELACIONAMENTOS
-    // ======================================
-
     const relacionados = [];
 
-    document
-        .querySelectorAll(".relacionamentos-meta input:checked")
-        .forEach(input => {
+    document.querySelectorAll(".relacionamentos-meta input:checked").forEach(input => {
+      relacionados.push(input.value);
+    });
 
-            relacionados.push(input.value);
-
-        });
-
-
-    // ======================================
     // PROGRESSO
-    // ======================================
-
     const progresso = {
-
-        tipo: tipo,
-
-        valorAtual: null,
-
-        valorObjetivo: null,
-
-        unidade: "",
-
-        porcentagem: 0
-
-    };
-
+      tipo: tipo,
+      valorAtual: null,
+      valorObjetivo: null,
+      unidade: "",
+      porcentagem: 0
+  };
 
     if (tipo === "numero") {
-
-        progresso.valorAtual =
-            Number(
-                document
-                    .getElementById("valorAtualMeta")
-                    .value
-            ) || 0;
-
-        progresso.valorObjetivo =
-            Number(
-                document
-                    .getElementById("valorObjetivoMeta")
-                    .value
-            ) || 0;
-
-        progresso.unidade =
-            document
-                .getElementById("unidadeMeta")
-                .value
-                .trim();
-
+      progresso.valorAtual = Number(document.getElementById("valorAtualMeta").value) || 0;
+      progresso.valorObjetivo = Number(document.getElementById("valorObjetivoMeta").value) || 0;
+      progresso.unidade = document.getElementById("unidadeMeta").value.trim();
     }
-
 
     if (tipo === "porcentagem") {
-
-        progresso.porcentagem =
-            Number(
-                document
-                    .getElementById("porcentagemMeta")
-                    .value
-            ) || 0;
-
+      progresso.porcentagem = Number(document.getElementById("porcentagemMeta").value) || 0;
     }
-
 
     if (tipo === "quantidade") {
-
-        progresso.valorAtual =
-            Number(
-                document
-                    .getElementById("quantidadeAtualMeta")
-                    .value
-            ) || 0;
-
-        progresso.valorObjetivo =
-            Number(
-                document
-                    .getElementById("quantidadeObjetivoMeta")
-                    .value
-            ) || 0;
-
-        progresso.unidade =
-            document
-                .getElementById("unidadeQuantidadeMeta")
-                .value
-                .trim();
-
+      progresso.valorAtual = Number(document.getElementById("quantidadeAtualMeta").value) || 0;
+      progresso.valorObjetivo = Number(document.getElementById("quantidadeObjetivoMeta").value) || 0;
+      progresso.unidade = document.getElementById("unidadeQuantidadeMeta").value.trim();
     }
 
-
-    // ======================================
     // CRIAR META
-    // ======================================
-
     const novaMeta = {
-
-        id: Date.now(),
-
-        nome: nome,
-
-        descricao: descricao,
-
-        progresso: progresso,
-
-        prazo: prazo,
-
-        status: status,
-
-        etapas: etapas,
-
-        relacionados: relacionados,
-
-        anotacoes:
-            document
-                .getElementById("anotacoesMeta")
-                .value
-                .trim(),
-
-        historico: [],
-
-        criadaEm:
-            new Date().toISOString()
-
+      id: Date.now(),
+      categoria: categoria,
+      detalhesCategoria: detalhesCategoria,
+      nome: nome,
+      descricao: descricao,
+      progresso: progresso,
+      prazo: prazo,
+      status: status,
+      etapas: etapas,
+      relacionados: relacionados,
+      anotacoes: document.getElementById("anotacoesMeta").value.trim(),
+      historico: [],
+      criadaEm: new Date().toISOString()
     };
 
-
-    // ======================================
     // SALVAR
-    // ======================================
-
     metas.push(novaMeta);
-
     salvarMetas();
 
-
-    // ======================================
     // LIMPAR
-    // ======================================
-
     limparFormularioMeta();
 
-
-    // ======================================
     // FECHAR MODAL
-    // ======================================
-
     modalNovaMeta.classList.remove("aberto");
 
-
-    // ======================================
     // ATUALIZAR LISTA
-    // ======================================
-
     renderizarMetas();
+  });
 
-});
 
-
-// ==========================================
-// LIMPAR FORMULÁRIO
-// ==========================================
-
-function limparFormularioMeta() {
-
+  // LIMPAR FORMULÁRIO
+  function limparFormularioMeta() {
     document.getElementById("nomeMeta").value = "";
-
     document.getElementById("descricaoMeta").value = "";
-
     document.getElementById("prazoMeta").value = "";
-
     document.getElementById("anotacoesMeta").value = "";
-
     document.getElementById("valorAtualMeta").value = "";
-
     document.getElementById("valorObjetivoMeta").value = "";
-
     document.getElementById("unidadeMeta").value = "";
-
     document.getElementById("porcentagemMeta").value = "";
-
     document.getElementById("quantidadeAtualMeta").value = "";
-
     document.getElementById("quantidadeObjetivoMeta").value = "";
-
     document.getElementById("unidadeQuantidadeMeta").value = "";
+
+    // LIMPAR CAMPOS DA TRANSIÇÃO
+    tipoMarcoTransicao.value = "";
+    situacaoAtualTransicao.value = "";
+    dataInicioTransicao.value = "";
+    camposTransicaoMeta.style.display = "none";
 
     listaEtapasMeta.innerHTML = "";
 
-
-    document
-        .querySelectorAll(
-            ".relacionamentos-meta input"
-        )
-        .forEach(input => {
-
-            input.checked = false;
-
-        });
-
+    document.querySelectorAll(".relacionamentos-meta input").forEach(input => {
+        input.checked = false;
+    });
 
     tipoMeta.value = "numero";
-
     camposNumeroMeta.style.display = "block";
-
     campoPorcentagemMeta.style.display = "none";
-
     camposQuantidadeMeta.style.display = "none";
+  }
 
-}
-
-// ==========================================
-// RENDERIZAR METAS
-// ==========================================
-
-function renderizarMetas() {
-
+  // RENDERIZAR METAS
+  function renderizarMetas() {
     listaMetas.innerHTML = "";
 
     if (!Array.isArray(metas) || metas.length === 0) {
-
-        listaMetas.innerHTML = `
-            <p class="mensagem-vazia">
-                Você ainda não possui nenhuma meta.
-            </p>
-        `;
-
-        return;
+      listaMetas.innerHTML = `
+        <p class="mensagem-vazia">
+          Você ainda não possui nenhuma meta.
+        </p>
+      `;
+      return;
     }
 
+    const categoriaSelecionada = filtroCategoriaMeta.value;
 
-    metas.forEach(meta => {
+    const metasFiltradas = metas.filter(meta => {
+      const categoria = meta.categoria || "Outros";
 
-        const card = document.createElement("div");
-
-        card.className = "card-meta";
-        card.dataset.metaId = meta.id;
-
-
-        // ======================================
-        // PROGRESSO
-        // ======================================
-
-        let porcentagem = 0;
-        let textoProgresso = "";
-
-
-        if (
-            meta.progresso &&
-            meta.progresso.tipo === "numero"
-        ) {
-
-            const atual =
-                Number(meta.progresso.valorAtual) || 0;
-
-            const objetivo =
-                Number(meta.progresso.valorObjetivo) || 0;
-
-            if (objetivo > 0) {
-                porcentagem = (atual / objetivo) * 100;
-            }
-
-            textoProgresso =
-                `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
-        }
-
-
-        else if (
-            meta.progresso &&
-            meta.progresso.tipo === "porcentagem"
-        ) {
-
-            porcentagem =
-                Number(meta.progresso.porcentagem) || 0;
-
-            textoProgresso =
-                `${porcentagem}%`;
-        }
-
-
-        else if (
-            meta.progresso &&
-            meta.progresso.tipo === "quantidade"
-        ) {
-
-            const atual =
-                Number(meta.progresso.valorAtual) || 0;
-
-            const objetivo =
-                Number(meta.progresso.valorObjetivo) || 0;
-
-            if (objetivo > 0) {
-                porcentagem = (atual / objetivo) * 100;
-            }
-
-            textoProgresso =
-                `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
-        }
-
-
-        else if (
-            meta.progresso &&
-            meta.progresso.tipo === "etapas"
-        ) {
-
-            const etapas =
-                Array.isArray(meta.etapas)
-                    ? meta.etapas
-                    : [];
-
-            const total =
-                etapas.length;
-
-            const concluidas =
-                etapas.filter(
-                    etapa => etapa.concluida
-                ).length;
-
-            if (total > 0) {
-                porcentagem =
-                    (concluidas / total) * 100;
-            }
-
-            textoProgresso =
-                `${concluidas} / ${total} etapas`;
-        }
-
-
-        porcentagem =
-            Math.max(
-                0,
-                Math.min(100, porcentagem)
-            );
-
-
-        // ======================================
-        // STATUS
-        // ======================================
-
-        let textoStatus =
-            "🟢 Em andamento";
-
-        if (meta.status === "pausada") {
-            textoStatus = "⏸️ Pausada";
-        }
-
-        if (meta.status === "concluida") {
-            textoStatus = "✅ Concluída";
-        }
-
-        if (meta.status === "cancelada") {
-            textoStatus = "❌ Cancelada";
-        }
-
-
-        // ======================================
-        // PRAZO
-        // ======================================
-
-        let textoPrazo =
-            "Sem prazo definido";
-
-        if (meta.prazo) {
-
-            const data =
-                new Date(meta.prazo + "T00:00:00");
-
-            textoPrazo =
-                data.toLocaleDateString("pt-BR");
-        }
-
-
-        // ======================================
-        // ETAPAS
-        // ======================================
-
-        const etapas =
-            Array.isArray(meta.etapas)
-                ? meta.etapas
-                : [];
-
-        const totalEtapas =
-            etapas.length;
-
-        const etapasConcluidas =
-            etapas.filter(
-                etapa => etapa.concluida
-            ).length;
-
-
-        // ======================================
-        // CARD
-        // ======================================
-
-        card.innerHTML = `
-
-            <div class="card-meta-topo">
-
-                <div>
-
-                    <h3>
-                        🎯 ${meta.nome}
-                    </h3>
-
-                    <p>
-                        ${meta.descricao || "Sem descrição."}
-                    </p>
-
-                </div>
-
-                <span class="status-meta">
-                    ${textoStatus}
-                </span>
-
-            </div>
-
-
-            <div class="progresso-meta">
-
-                <div class="progresso-meta-info">
-
-                    <strong>
-                        📊 ${textoProgresso}
-                    </strong>
-
-                    <span>
-                        ${Math.round(porcentagem)}%
-                    </span>
-
-                </div>
-
-
-                <div class="barra-progresso-meta">
-
-                    <div
-                        class="barra-progresso-meta-preenchida"
-                        style="width: ${porcentagem}%"
-                    ></div>
-
-                </div>
-
-            </div>
-
-
-            <div class="card-meta-informacoes">
-
-                <span>
-                    📅 ${textoPrazo}
-                </span>
-
-                <span>
-                    ☑️ ${etapasConcluidas}
-                    de ${totalEtapas} etapas
-                </span>
-
-            </div>
-
-        `;
-
-
-        listaMetas.appendChild(card);
-
+      return categoriaSelecionada === "todas" ||
+            categoria === categoriaSelecionada;
     });
 
-}
+    metasFiltradas.forEach(meta => {
+      const card = document.createElement("div");
 
+      card.className = "card-meta";
+      card.dataset.metaId = meta.id;
 
-// ==========================================
-// CARREGAR METAS
-// ==========================================
+      // PROGRESSO
+      let porcentagem = 0;
+      let textoProgresso = "";
 
-renderizarMetas();
+      if (
+        meta.progresso &&
+        meta.progresso.tipo === "numero"
+      ) {
+        const atual = Number(meta.progresso.valorAtual) || 0;
+        const objetivo = Number(meta.progresso.valorObjetivo) || 0;
+        if (objetivo > 0) {
+          porcentagem = (atual / objetivo) * 100;
+        }
 
-// ==========================================
-// FICHA DA META
-// ==========================================
+        textoProgresso = `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
+      }
 
-const telaMetas =
-    document.getElementById("telaMetas");
+      else if (
+        meta.progresso &&
+        meta.progresso.tipo === "porcentagem"
+      ) {
+        porcentagem = Number(meta.progresso.porcentagem) || 0;
+        textoProgresso = `${porcentagem}%`;
+      }
 
-const fichaMeta =
-    document.getElementById("fichaMeta");
+      else if (
+        meta.progresso &&
+        meta.progresso.tipo === "quantidade"
+      ) {
+        const atual = Number(meta.progresso.valorAtual) || 0;
+        const objetivo = Number(meta.progresso.valorObjetivo) || 0;
+        if (objetivo > 0) {
+          porcentagem = (atual / objetivo) * 100;
+        }
 
-const fichaMetaConteudo =
-    document.getElementById("fichaMetaConteudo");
+        textoProgresso = `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
+      }
 
-const btnVoltarMetas =
-    document.getElementById("btnVoltarMetas");
+      else if (
+          meta.progresso &&
+          meta.progresso.tipo === "etapas"
+      ) {
+        const etapas = Array.isArray(meta.etapas) ? meta.etapas : [];
+        const total = etapas.length;
+        const concluidas = etapas.filter(etapa => etapa.concluida).length;
 
-let metaSelecionada = null;
+        if (total > 0) {
+          porcentagem = (concluidas / total) * 100;
+        }
+        textoProgresso = `${concluidas} / ${total} etapas`;
+      }
 
+      porcentagem = Math.max(0, Math.min(100, porcentagem));
 
-// ==========================================
-// ABRIR FICHA
-// ==========================================
+      // STATUS
+      let textoStatus = "🟢 Em andamento";
 
-listaMetas.addEventListener("click", evento => {
+      if (meta.status === "pausada") {
+        textoStatus = "⏸️ Pausada";
+      }
 
-    const card =
-        evento.target.closest(".card-meta");
+      if (meta.status === "concluida") {
+        textoStatus = "✅ Concluída";
+      }
+
+      if (meta.status === "cancelada") {
+        textoStatus = "❌ Cancelada";
+      }
+
+      // PRAZO
+      let textoPrazo = "Sem prazo definido";
+
+      if (meta.prazo) {
+        const data = new Date(meta.prazo + "T00:00:00");
+        textoPrazo = data.toLocaleDateString("pt-BR");
+      }
+
+      // ETAPAS
+      const etapas = Array.isArray(meta.etapas) ? meta.etapas : [];
+      const totalEtapas = etapas.length;
+      const etapasConcluidas = etapas.filter(etapa => etapa.concluida).length;
+
+      // CARD
+      card.innerHTML = `
+        <div class="card-meta-topo">
+          <div>
+            <h3>🎯 ${meta.nome}</h3>
+            <span class="categoria-meta">
+              📁 ${meta.categoria || "Outros"}
+            </span>
+            <p>${meta.descricao || "Sem descrição."}</p>
+          </div>
+          <span class="status-meta">${textoStatus}</span>
+        </div>
+
+        <div class="progresso-meta">
+          <div class="progresso-meta-info">
+            <strong>📊 ${textoProgresso}</strong>
+            <span>${Math.round(porcentagem)}%</span>
+          </div>
+
+          <div class="barra-progresso-meta">
+            <div class="barra-progresso-meta-preenchida" style="width: ${porcentagem}%"></div>
+          </div>
+        </div>
+
+        <div class="card-meta-informacoes">
+          <span>📅 ${textoPrazo}</span>
+          <span>☑️ ${etapasConcluidas} de ${totalEtapas} etapas</span>
+        </div>
+      `;
+
+      listaMetas.appendChild(card);
+    });
+  }
+
+  // CARREGAR METAS
+  renderizarMetas();
+
+  // FICHA DA META
+  const telaMetas = document.getElementById("telaMetas");
+  const fichaMeta = document.getElementById("fichaMeta");
+  const fichaMetaConteudo = document.getElementById("fichaMetaConteudo");
+  const btnVoltarMetas = document.getElementById("btnVoltarMetas");
+
+  let metaSelecionada = null;
+
+  // ABRIR FICHA
+  listaMetas.addEventListener("click", evento => {
+    const card = evento.target.closest(".card-meta");
 
     if (!card) {
-        return;
+      return;
     }
 
-    const idMeta =
-        Number(card.dataset.metaId);
-
-    const metaEncontrada =
-        metas.find(meta => meta.id === idMeta);
+    const idMeta = Number(card.dataset.metaId);
+    const metaEncontrada = metas.find(meta => meta.id === idMeta);
 
     if (!metaEncontrada) {
-        console.error("Meta não encontrada:", idMeta);
-        return;
+      console.error("Meta não encontrada:", idMeta);
+      return;
     }
 
     metaSelecionada = metaEncontrada;
-
     abrirFichaMeta();
+  });
 
-});
-
-
-// ==========================================
-// ABRIR
-// ==========================================
-
-function abrirFichaMeta() {
-
+  // ABRIR
+  function abrirFichaMeta() {
     if (!metaSelecionada) {
-        return;
+      return;
     }
 
     telaMetas.style.display = "none";
-
     fichaMeta.style.display = "block";
-
     renderizarFichaMeta();
+  }
 
-}
-
-
-// ==========================================
-// VOLTAR
-// ==========================================
-
-btnVoltarMetas.addEventListener("click", () => {
-
+  // VOLTAR
+  btnVoltarMetas.addEventListener("click", () => {
     fichaMeta.style.display = "none";
-
     telaMetas.style.display = "block";
-
     metaSelecionada = null;
-
     renderizarMetas();
+  });
 
-});
-
-
-// ==========================================
-// RENDERIZAR FICHA
-// ==========================================
-function renderizarFichaMeta() {
-  const meta = metaSelecionada;
-  let porcentagem = 0;
-  let textoProgresso = "";
+  // RENDERIZAR FICHA
+  function renderizarFichaMeta() {
+    const meta = metaSelecionada;
+    let porcentagem = 0;
+    let textoProgresso = "";
 
     // PROGRESSO
     if (meta.progresso.tipo === "numero") {
-      const atual =
-        Number(meta.progresso.valorAtual) || 0;
-      const objetivo =
-        Number(meta.progresso.valorObjetivo) || 0;
+      const atual = Number(meta.progresso.valorAtual) || 0;
+      const objetivo = Number(meta.progresso.valorObjetivo) || 0;
       if (objetivo > 0) {
-        porcentagem =
-          (atual / objetivo) * 100;
+        porcentagem = (atual / objetivo) * 100;
       }
-        textoProgresso =
-          `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
+      textoProgresso = `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
     }
 
     if (meta.progresso.tipo === "porcentagem") {
-        porcentagem =
-          Number(meta.progresso.porcentagem) || 0;
-        textoProgresso =
-          `${porcentagem}%`;
+      porcentagem = Number(meta.progresso.porcentagem) || 0;
+      textoProgresso = `${porcentagem}%`;
     }
 
     if (meta.progresso.tipo === "quantidade") {
-      const atual =
-        Number(meta.progresso.valorAtual) || 0;
-      const objetivo =
-        Number(meta.progresso.valorObjetivo) || 0;
+      const atual = Number(meta.progresso.valorAtual) || 0;
+      const objetivo = Number(meta.progresso.valorObjetivo) || 0;
       if (objetivo > 0) {
-        porcentagem =
-          (atual / objetivo) * 100;
+        porcentagem = (atual / objetivo) * 100;
       }
-      textoProgresso =
-        `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
+      textoProgresso = `${atual} / ${objetivo} ${meta.progresso.unidade || ""}`;
     }
 
     if (meta.progresso.tipo === "etapas") {
-        const total =
-            meta.etapas.length;
-        const concluidas =
-            meta.etapas.filter(
-                etapa => etapa.concluida
-            ).length;
-        if (total > 0) {
-            porcentagem =
-                (concluidas / total) * 100;
-        }
-        textoProgresso =
-            `${concluidas} / ${total} etapas`;
+      const total = meta.etapas.length;
+      const concluidas = meta.etapas.filter(etapa => etapa.concluida).length;
+      if (total > 0) {
+        porcentagem = (concluidas / total) * 100;
+      }
+      textoProgresso = `${concluidas} / ${total} etapas`;
     }
 
+    porcentagem = Math.max(0, Math.min(100, porcentagem));
 
-    porcentagem =
-        Math.max(
-            0,
-            Math.min(100, porcentagem)
-        );
-
-
-    // ======================================
     // STATUS
-    // ======================================
-
     let statusTexto = "🟢 Em andamento";
 
     if (meta.status === "pausada") {
-        statusTexto = "⏸️ Pausada";
+      statusTexto = "⏸️ Pausada";
     }
-
     if (meta.status === "concluida") {
-        statusTexto = "✅ Concluída";
+      statusTexto = "✅ Concluída";
     }
-
     if (meta.status === "cancelada") {
-        statusTexto = "❌ Cancelada";
+      statusTexto = "❌ Cancelada";
     }
 
-
-    // ======================================
     // PRAZO
-    // ======================================
-
-    let prazoTexto =
-        "Sem prazo definido";
+    let prazoTexto = "Sem prazo definido";
 
     if (meta.prazo) {
-
-        const data =
-            new Date(
-                meta.prazo + "T00:00:00"
-            );
-
-        prazoTexto =
-            data.toLocaleDateString("pt-BR");
-
+      const data = new Date(meta.prazo + "T00:00:00");
+      prazoTexto = data.toLocaleDateString("pt-BR");
     }
 
-
-    // ======================================
     // ETAPAS
-    // ======================================
-
     let htmlEtapas = "";
 
     if (meta.etapas.length === 0) {
-
-        htmlEtapas =
-            "<p>Nenhuma etapa adicionada.</p>";
-
+      htmlEtapas = "<p>Nenhuma etapa adicionada.</p>";
     } else {
-
-        meta.etapas.forEach((etapa, indice) => {
-
-            htmlEtapas += `
-
-                <label class="etapa-ficha">
-
-                    <input
-                        type="checkbox"
-                        ${etapa.concluida ? "checked" : ""}
-                        data-indice-etapa="${indice}"
-                    >
-
-                    <span>
-                        ${etapa.nome}
-                    </span>
-
-                </label>
-
-            `;
-
-        });
-
+      meta.etapas.forEach((etapa, indice) => {
+        htmlEtapas += `
+          <label class="etapa-ficha">
+            <input type="checkbox" ${etapa.concluida ? "checked" : ""} data-indice-etapa="${indice}">
+            <span>${etapa.nome}</span>
+          </label>
+        `;
+      });
     }
 
-
-    // ======================================
     // RELACIONAMENTOS
-    // ======================================
     const nomesRelacionados = {
       habitos: "✅ Hábitos",
       treino: "🏋️ Treino",
@@ -8224,264 +8461,112 @@ function renderizarFichaMeta() {
       leitura: "📖 Leitura"
     };
 
-
     let htmlRelacionados = "";
-
     meta.relacionados.forEach(relacionado => {
-
-        htmlRelacionados += `
-
-            <span class="relacionado-ficha">
-
-                ${nomesRelacionados[relacionado] || relacionado}
-
-            </span>
-
-        `;
-
+      htmlRelacionados += `
+        <span class="relacionado-ficha">
+          ${nomesRelacionados[relacionado] || relacionado}
+        </span>
+      `;
     });
-
 
     if (!htmlRelacionados) {
-
-        htmlRelacionados =
-            "<p>Nenhum módulo relacionado.</p>";
-
+      htmlRelacionados = "<p>Nenhum módulo relacionado.</p>";
     }
 
-
-    // ======================================
     // HTML
-    // ======================================
-
     fichaMetaConteudo.innerHTML = `
-    
-        <div class="ficha-meta">
-    
-            <div class="ficha-meta-titulo">
-    
-                <div>
-    
-                    <h2>
-                        🎯 ${meta.nome}
-                    </h2>
-    
-                    <p class="ficha-meta-descricao">
-                        ${
-                            meta.descricao ||
-                            "Sem descrição."
-                        }
-                    </p>
-    
-                </div>
-    
-                <div class="ficha-meta-menu">
-    
-                    <button
-                        type="button"
-                        class="btn-menu-meta"
-                        id="btnMenuMeta"
-                        aria-label="Opções da meta"
-                    >
-                        ⋮
-                    </button>
-    
-                    <div
-                        class="menu-acoes-meta"
-                        id="menuAcoesMeta"
-                        style="display: none;"
-                    >
-    
-                        <button
-                            type="button"
-                            id="btnEditarMeta"
-                        >
-                            ✏️ Editar
-                        </button>
-    
-                        <button
-                            type="button"
-                            id="btnExcluirMeta"
-                        >
-                            🗑️ Excluir
-                        </button>
-    
-                    </div>
-    
-                </div>
-    
+      <div class="ficha-meta">
+        <div class="ficha-meta-titulo">
+          <div>
+            <h2>🎯 ${meta.nome}</h2>
+            <p class="ficha-meta-descricao">${meta.descricao || "Sem descrição."}</p>
+          </div>
+
+          <div class="ficha-meta-menu">
+            <button type="button" class="btn-menu-meta" id="btnMenuMeta" aria-label="Opções da meta"> ⋮ </button>
+            <div class="menu-acoes-meta" id="menuAcoesMeta" style="display: none;">
+              <button type="button" id="btnEditarMeta"> ✏️ Editar </button>
+              <button type="button" id="btnExcluirMeta"> 🗑️ Excluir </button>
             </div>
-    
-    
-            <!-- PROGRESSO -->
-    
-            <div class="ficha-meta-secao">
-    
-                <h3>📊 Progresso</h3>
-    
-                <div class="ficha-meta-progresso-info">
-    
-                    <strong>
-                        ${textoProgresso}
-                    </strong>
-    
-                    <span>
-                        ${Math.round(porcentagem)}%
-                    </span>
-    
-                </div>
-    
-                <div class="ficha-meta-barra">
-    
-                    <div
-                        class="ficha-meta-barra-preenchida"
-                        style="width: ${porcentagem}%"
-                    ></div>
-    
-                </div>
-    
-            </div>
-    
-    
-            <!-- PRAZO -->
-    
-            <div class="ficha-meta-secao">
-    
-                <h3>📅 Prazo</h3>
-    
-                <p>
-                    ${prazoTexto}
-                </p>
-    
-            </div>
-    
-    
-            <!-- ETAPAS -->
-    
-            <div class="ficha-meta-secao">
-    
-                <h3>☑️ Etapas</h3>
-    
-                <div>
-                    ${htmlEtapas}
-                </div>
-    
-            </div>
-    
-    
-            <!-- RELACIONADOS -->
-    
-            <div class="ficha-meta-secao">
-    
-                <h3>🔗 Relacionados</h3>
-    
-                <div class="relacionados-ficha">
-    
-                    ${htmlRelacionados}
-    
-                </div>
-    
-            </div>
-    
-    
-            <!-- ANOTAÇÕES -->
-    
-            <div class="ficha-meta-secao">
-    
-                <h3>📝 Anotações</h3>
-    
-                <p class="anotacoes-ficha">
-    
-                    ${
-                        meta.anotacoes ||
-                        "Nenhuma anotação."
-                    }
-    
-                </p>
-    
-            </div>
-    
+          </div>
         </div>
-    
+
+        <!-- PROGRESSO -->
+        <div class="ficha-meta-secao">
+          <h3>📊 Progresso</h3>
+          <div class="ficha-meta-progresso-info">
+            <strong>${textoProgresso}</strong>
+            <span>${Math.round(porcentagem)}%</span>
+          </div>
+
+          <div class="ficha-meta-barra">
+            <div class="ficha-meta-barra-preenchida" style="width: ${porcentagem}%"></div>
+          </div>
+        </div>
+
+        <!-- PRAZO -->
+        <div class="ficha-meta-secao">
+          <h3>📅 Prazo</h3>
+          <p>${prazoTexto}</p>
+        </div>
+
+        <!-- ETAPAS -->
+        <div class="ficha-meta-secao">
+          <h3>☑️ Etapas</h3>
+          <div>${htmlEtapas}</div>
+        </div>
+
+        <!-- RELACIONADOS -->
+        <div class="ficha-meta-secao">
+          <h3>🔗 Relacionados</h3>
+          <div class="relacionados-ficha">${htmlRelacionados}</div>
+        </div>
+
+        <!-- ANOTAÇÕES -->
+        <div class="ficha-meta-secao">
+          <h3>📝 Anotações</h3>
+          <p class="anotacoes-ficha">${meta.anotacoes || "Nenhuma anotação."}</p>
+        </div>
+      </div>
     `;
 
-
-    // ======================================
     // MENU DE OPÇÕES
-    // ======================================
-    
-    const btnMenuMeta =
-        document.getElementById("btnMenuMeta");
-    
-    const menuAcoesMeta =
-        document.getElementById("menuAcoesMeta");
-    
+    const btnMenuMeta = document.getElementById("btnMenuMeta");
+    const menuAcoesMeta = document.getElementById("menuAcoesMeta");
     
     btnMenuMeta.addEventListener("click", evento => {
-    
-        evento.stopPropagation();
-    
-        const aberto =
-            menuAcoesMeta.style.display === "block";
-    
-        menuAcoesMeta.style.display =
-            aberto ? "none" : "block";
-    
+      evento.stopPropagation();
+      const aberto = menuAcoesMeta.style.display === "block";
+      menuAcoesMeta.style.display = aberto ? "none" : "block";
     });
-    
     
     document.addEventListener("click", evento => {
-    
-        if (
-            !evento.target.closest(".ficha-meta-menu")
-        ) {
-    
-            menuAcoesMeta.style.display = "none";
-    
-        }
-    
+      if (
+        !evento.target.closest(".ficha-meta-menu")
+      ) {
+        menuAcoesMeta.style.display = "none";
+      }
     });
 
-
-    // ======================================
     // EVENTOS DAS ETAPAS
-    // ======================================
-    fichaMetaConteudo
-      .querySelectorAll(
-          "[data-indice-etapa]"
-      )
-      .forEach(checkbox => {
+    fichaMetaConteudo.querySelectorAll("[data-indice-etapa]").forEach(checkbox => {
+      checkbox.addEventListener("change",() => {
+          const indice = Number(checkbox.dataset.indiceEtapa);
 
-        checkbox.addEventListener(
-          "change",
-          () => {
+          metaSelecionada.etapas[indice].concluida = checkbox.checked;
 
-            const indice =
-              Number(
-                checkbox.dataset
-                  .indiceEtapa
-              );
+          salvarMetas();
+          renderizarFichaMeta();
+        }
+      );
+    });
+  }
 
-            metaSelecionada
-              .etapas[indice]
-              .concluida =
-                checkbox.checked;
-
-            salvarMetas();
-            renderizarFichaMeta();
-
-          }
-        );
-
-      });
-}
-
-// ==========================================
-// SALVAR METAS
-// ==========================================
-function salvarMetas() {
-  localStorage.setItem(
-    "metas",
-     JSON.stringify(metas)
-  );
-}
+  // SALVAR METAS
+  function salvarMetas() {
+    localStorage.setItem(
+      "metas",
+      JSON.stringify(metas)
+    );
+  }
