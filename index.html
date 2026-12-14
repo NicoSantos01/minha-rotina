@@ -42,27 +42,16 @@
 
     <form id="formAutenticacao">
       <label for="authEmail">E-mail</label>
-      <input
-        type="email"
-        id="authEmail"
-        placeholder="Digite seu e-mail"
-        autocomplete="email"
-        required
-      >
+      <input type="email" id="authEmail" placeholder="Digite seu e-mail" autocomplete="email" required>
 
       <label for="authSenha">Senha</label>
-      <input
-        type="password"
-        id="authSenha"
-        placeholder="Digite sua senha"
-        autocomplete="current-password"
-        minlength="6"
-        required
-      >
+      <input type="password" id="authSenha" placeholder="Digite sua senha" autocomplete="current-password" minlength="6" required>
 
-      <button type="submit" id="btnEntrar">
-        Entrar
-      </button>
+      <button type="submit" id="btnEntrar">Entrar</button>
+
+      <button type="button" id="btnEsqueciSenha" class="btn-secundario">Esqueci minha senha</button>
+
+      <p id="mensagemRecuperacaoSenha"></p>
     </form>
 
     <p id="mensagemAuth" role="status" aria-live="polite"></p>
@@ -1469,6 +1458,7 @@
   </div>
 </div>
 
+
 <!-- ========================= -->
 <!-- MÓDULO DE SAÚDE MENTAL -->
 <!-- ========================= -->
@@ -1476,8 +1466,150 @@
   <div class="modulo-cabecalho">
     <h2>🧠 Saúde Mental</h2>
     <p>
-      Acompanhe seu bem-estar e seu estado emocional.
+      Um espaço para cuidar de você, compreender seus sentimentos
+      e acompanhar sua evolução.
     </p>
+  </div>
+
+  <!-- NAVEGAÇÃO INTERNA -->
+  <div class="abas-saude-mental">
+    <button class="aba-saude ativa" data-aba="diario">📖 Meu diário</button>
+    <button class="aba-saude" data-aba="emocoes">❤️ Emoções</button>
+    <button class="aba-saude" data-aba="reflexoes">🧠 Reflexões</button>
+    <button class="aba-saude" data-aba="evolucao">🌱 Minha evolução</button>
+    <button class="aba-saude" data-aba="chat">💬 Conversar com Jarvis</button>
+  </div>
+
+  <!-- CONTEÚDO DAS ABAS -->
+  <div id="conteudoSaudeMental">
+    <div id="abaDiario" class="conteudo-aba-saude">
+      <h3>📖 Meu diário</h3>
+      <p>Um espaço seu, para escrever sem julgamentos, organizar pensamentos e colocar sentimentos para fora.</p>
+
+      <div class="formulario-diario">
+        <label for="tituloDiario">Título (opcional)</label>
+        <input
+          type="text"
+          id="tituloDiario"
+          placeholder="Dê um título para este registro..."
+        >
+
+        <label for="emocaoDiario">Como estou me sentindo?</label>
+        <select id="emocaoDiario">
+          <option value="">Prefiro não informar</option>
+          <option value="Feliz">😊 Feliz</option>
+          <option value="Tranquilo">😌 Tranquilo</option>
+          <option value="Motivado">💪 Motivado</option>
+          <option value="Ansioso">😰 Ansioso</option>
+          <option value="Triste">😔 Triste</option>
+          <option value="Irritado">😠 Irritado</option>
+          <option value="Cansado">😴 Cansado</option>
+          <option value="Confuso">😕 Confuso</option>
+          <option value="Outro">Outro</option>
+        </select>
+
+        <label for="textoDiario">O que está passando pela minha cabeça?</label>
+        <textarea
+          id="textoDiario"
+          rows="8"
+          placeholder="Escreva livremente. Não precisa organizar as palavras..."
+        ></textarea>
+
+        <details class="perguntas-diario">
+          <summary>💭 Quero ajuda para refletir</summary>
+
+          <label for="reflexaoDiario1">O que aconteceu hoje?</label>
+          <textarea id="reflexaoDiario1" rows="3"></textarea>
+
+          <label for="reflexaoDiario2">O que mais mexeu comigo?</label>
+          <textarea id="reflexaoDiario2" rows="3"></textarea>
+
+          <label for="reflexaoDiario3">O que eu gostaria de fazer diferente?</label>
+          <textarea id="reflexaoDiario3" rows="3"></textarea>
+
+          <label for="reflexaoDiario4">O que posso fazer por mim?</label>
+          <textarea id="reflexaoDiario4" rows="3"></textarea>
+        </details>
+
+        <button type="button" id="btnSalvarDiario">
+          💾 Salvar registro
+        </button>
+
+      </div>
+
+      <div id="historicoDiario">
+        <h3>📚 Meus registros</h3>
+        <!-- RESUMO -->
+        <div class="resumo-diario">
+          <div class="item-resumo-diario">
+            <span>Total de registros</span>
+            <strong id="totalRegistrosDiario">0</strong>
+          </div>
+
+          <div class="item-resumo-diario">
+            <span>Este mês</span>
+            <strong id="registrosMesDiario">0</strong>
+          </div>
+        </div>
+
+        <!-- PESQUISA -->
+        <div class="filtros-diario">
+          <label for="pesquisaDiario">🔎 Pesquisar registros</label>
+          <input
+            type="search"
+            id="pesquisaDiario"
+            placeholder="Pesquise por título, palavra ou reflexão..."
+          >
+
+          <!-- PERÍODO -->
+          <label for="filtroPeriodoDiario">📅 Período</label>
+          <select id="filtroPeriodoDiario">
+            <option value="todos">Todos os registros</option>
+            <option value="mes">Este mês</option>
+            <option value="30dias">Últimos 30 dias</option>
+            <option value="ano">Este ano</option>
+          </select>
+
+          <!-- EMOÇÃO -->
+          <label for="filtroEmocaoDiario">❤️ Emoção</label>
+          <select id="filtroEmocaoDiario">
+            <option value="todas">Todas as emoções</option>
+            <option value="Feliz">😊 Feliz</option>
+            <option value="Tranquilo">😌 Tranquilo</option>
+            <option value="Motivado">💪 Motivado</option>
+            <option value="Ansioso">😰 Ansioso</option>
+            <option value="Triste">😔 Triste</option>
+            <option value="Irritado">😠 Irritado</option>
+            <option value="Cansado">😴 Cansado</option>
+            <option value="Confuso">😕 Confuso</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div id="resultadosDiario"></div>
+      </div>
+    </div>
+
+    <div id="abaEmocoes" class="conteudo-aba-saude">
+      <h3>❤️ Como estou me sentindo?</h3>
+      <p>Registre suas emoções e acompanhe seu bem-estar.</p>
+    </div>
+
+    <div id="abaReflexoes" class="conteudo-aba-saude">
+      <h3>🧠 Autoconhecimento</h3>
+      <p>Um espaço para refletir sobre seus pensamentos e comportamentos.</p>
+    </div>
+
+    <div id="abaEvolucao" class="conteudo-aba-saude">
+      <h3>🌱 Minha evolução</h3>
+      <p>Reconheça suas conquistas, aprendizados e mudanças.</p>
+    </div>
+
+    <div id="abaChat" class="conteudo-aba-saude">
+      <h3>💬 Conversar com Jarvis</h3>
+      <p>Um espaço reservado para conversar e desabafar.</p>
+    </div>
   </div>
 </section>
 
@@ -2073,6 +2205,17 @@
     <button id="btnNovaMeta" class="btn-principal">
       + Nova meta
     </button>
+
+    <select id="filtroCategoriaMeta">
+      <option value="todas">Todas as categorias</option>
+      <option value="Transição">Transição</option>
+      <option value="Pessoal">Pessoal</option>
+      <option value="Saúde e físico">Saúde e físico</option>
+      <option value="Estudos e carreira">Estudos e carreira</option>
+      <option value="Financeiro">Financeiro</option>
+      <option value="Casa e vida pessoal">Casa e vida pessoal</option>
+      <option value="Outros">Outros</option>
+    </select>
   </div>
 
   <div id="listaMetas">
@@ -2086,88 +2229,71 @@
   <div class="modal-conteudo">
     <h2>🎯 Nova meta</h2>
 
+    <label for="categoriaMeta">📁 Categoria</label>
+    <select id="categoriaMeta">
+      <option value="Transição">Transição</option>
+      <option value="Pessoal">Pessoal</option>
+      <option value="Saúde e físico">Saúde e físico</option>
+      <option value="Estudos e carreira">Estudos e carreira</option>
+      <option value="Financeiro">Financeiro</option>
+      <option value="Casa e vida pessoal">Casa e vida pessoal</option>
+      <option value="Outros">Outros</option>
+    </select>
+
     <label for="nomeMeta">Nome da meta</label>
-    <input
-      type="text"
-      id="nomeMeta"
-      placeholder="Ex: Ganhar 10 kg"
-    >
+    <input type="text" id="nomeMeta" placeholder="Ex: Ganhar 10 kg">
 
     <label for="descricaoMeta">Descrição</label>
-    <textarea
-      id="descricaoMeta"
-      placeholder="Descreva o que você quer alcançar..."
-    >
-    </textarea>
+    <textarea id="descricaoMeta" placeholder="Descreva o que você quer alcançar..."></textarea>
+
+    <!-- CAMPOS ESPECÍFICOS: TRANSIÇÃO -->
+    <div id="camposTransicaoMeta" style="display: none;">
+      <h3>🏳️‍⚧️ Detalhes da transição</h3>
+
+      <label for="tipoMarcoTransicao">Tipo de objetivo</label>
+
+      <select id="tipoMarcoTransicao">
+        <option value="">Selecione</option>
+        <option value="Acompanhamento hormonal">Acompanhamento hormonal</option>
+        <option value="Documentação">Documentação</option>
+        <option value="Procedimentos e cirurgias">Procedimentos e cirurgias</option>
+        <option value="Mudanças físicas e corporais">Mudanças físicas e corporais</option>
+        <option value="Expressão pessoal e social">Expressão pessoal e social</option>
+        <option value="Outros marcos">Outros marcos</option>
+      </select>
+
+      <label for="situacaoAtualTransicao">Situação atual</label>
+      <input type="text" id="situacaoAtualTransicao" placeholder="Como está esse objetivo atualmente?">
+
+      <label for="dataInicioTransicao">Data de início</label>
+      <input type="date" id="dataInicioTransicao">
+    </div>
 
     <label for="tipoMeta">📊 Tipo de progresso</label>
 
     <select id="tipoMeta">
-      <option value="numero">
-        Número
-      </option>
-
-      <option value="porcentagem">
-        Porcentagem
-      </option>
-
-      <option value="etapas">
-        Etapas
-      </option>
-
-      <option value="quantidade">
-        Quantidade
-      </option>
+      <option value="numero">Número</option>
+      <option value="porcentagem">Porcentagem</option>
+      <option value="etapas">Etapas</option>
+      <option value="quantidade">Quantidade</option>
     </select>
 
     <!-- CAMPOS DE NÚMERO -->
     <div id="camposNumeroMeta">
-      <label for="valorAtualMeta">
-        Valor atual
-      </label>
+      <label for="valorAtualMeta">Valor atual</label>
+      <input type="number" id="valorAtualMeta" step="0.01" placeholder="Ex: 45.5">
 
-      <input
-        type="number"
-        id="valorAtualMeta"
-        step="0.01"
-        placeholder="Ex: 45.5"
-      >
+      <label for="valorObjetivoMeta">Valor objetivo</label>
+      <input type="number" id="valorObjetivoMeta" step="0.01" placeholder="Ex: 55.5">
 
-      <label for="valorObjetivoMeta">
-        Valor objetivo
-      </label>
-
-      <input
-        type="number"
-        id="valorObjetivoMeta"
-        step="0.01"
-        placeholder="Ex: 55.5"
-      >
-
-      <label for="unidadeMeta">
-        Unidade
-      </label>
-
-      <input
-        type="text"
-        id="unidadeMeta"
-        placeholder="Ex: kg, R$, horas..."
-      >
+      <label for="unidadeMeta">Unidade</label>
+      <input type="text" id="unidadeMeta" placeholder="Ex: kg, R$, horas...">
     </div>
 
     <!-- CAMPO PORCENTAGEM -->
     <div id="campoPorcentagemMeta" style="display: none;">
-      <label for="porcentagemMeta">
-        Progresso atual (%)
-      </label>
-
-      <input
-        type="number"
-        id="porcentagemMeta"
-        min="0"
-        max="100"
-        placeholder="0"
-      >
+      <label for="porcentagemMeta">Progresso atual (%)</label>
+      <input type="number" id="porcentagemMeta" min="0" max="100" placeholder="0">
     </div>
 
     <!-- CAMPOS QUANTIDADE -->
@@ -2176,152 +2302,56 @@
         Quantidade atual
       </label>
 
-      <input
-        type="number"
-        id="quantidadeAtualMeta"
-        min="0"
-        placeholder="Ex: 4"
-      >
+      <input type="number" id="quantidadeAtualMeta" min="0" placeholder="Ex: 4">
+      <label for="quantidadeObjetivoMeta">Quantidade objetivo</label>
 
-      <label for="quantidadeObjetivoMeta">
-        Quantidade objetivo
-      </label>
+      <input type="number" id="quantidadeObjetivoMeta" min="1" placeholder="Ex: 12">
+      <label for="unidadeQuantidadeMeta">Unidade</label>
 
-      <input
-        type="number"
-        id="quantidadeObjetivoMeta"
-        min="1"
-        placeholder="Ex: 12"
-      >
-
-      <label for="unidadeQuantidadeMeta">
-        Unidade
-      </label>
-
-      <input
-        type="text"
-        id="unidadeQuantidadeMeta"
-        placeholder="Ex: livros, cursos..."
-      >
+      <input type="text" id="unidadeQuantidadeMeta" placeholder="Ex: livros, cursos...">
     </div>
 
     <!-- PRAZO -->
-    <label for="prazoMeta">
-      📅 Prazo
-    </label>
-
-    <input
-      type="date"
-      id="prazoMeta"
-    >
+    <label for="prazoMeta">📅 Prazo</label>
+    <input type="date" id="prazoMeta">
 
     <!-- STATUS -->
-    <label for="statusMeta">
-        🟢 Status
-    </label>
+    <label for="statusMeta">🟢 Status</label>
 
     <select id="statusMeta">
-      <option value="andamento">
-        Em andamento
-      </option>
-
-      <option value="pausada">
-        Pausada
-      </option>
-
-      <option value="concluida">
-        Concluída
-      </option>
-
-      <option value="cancelada">
-        Cancelada
-      </option>
+      <option value="andamento">Em andamento</option>
+      <option value="pausada">Pausada</option>
+      <option value="concluida">Concluída</option>
+      <option value="cancelada">Cancelada</option>
     </select>
 
     <!-- ETAPAS -->
-    <label>
-        ☑️ Etapas
-    </label>
+    <label>☑️ Etapas</label>
 
     <div id="listaEtapasMeta"></div>
 
-    <button
-      type="button"
-      id="btnAdicionarEtapa"
-      class="btn-secundario"
-    >
-      + Adicionar etapa
-    </button>
+    <button type="button" id="btnAdicionarEtapa" class="btn-secundario">+ Adicionar etapa</button>
 
     <!-- RELACIONAMENTOS -->
-    <label>
-      🔗 Relacionar com
-    </label>
+    <label>🔗 Relacionar com</label>
 
     <div class="relacionamentos-meta">
-      <label>
-        <input type="checkbox" value="habitos">
-        Hábitos
-      </label>
-
-      <label>
-        <input type="checkbox" value="treino">
-        Treino
-      </label>
-
-      <label>
-        <input type="checkbox" value="alimentacao">
-        Alimentação
-      </label>
-
-      <label>
-        <input type="checkbox" value="estudos">
-        Estudos
-      </label>
-
-      <label>
-        <input type="checkbox" value="trabalho">
-        Trabalho
-      </label>
-
-      <label>
-        <input type="checkbox" value="financas">
-        Finanças
-      </label>
-
-      <label>
-        <input type="checkbox" value="leitura">
-        Leitura
-      </label>
+      <label><input type="checkbox" value="habitos">Hábitos</label>
+      <label><input type="checkbox" value="treino">Treino</label>
+      <label><input type="checkbox" value="alimentacao">Alimentação</label>
+      <label><input type="checkbox" value="estudos">Estudos</label>
+      <label><input type="checkbox" value="trabalho">Trabalho</label>
+      <label><input type="checkbox" value="financas">Finanças</label>
+      <label><input type="checkbox" value="leitura">Leitura</label>
     </div>
 
     <!-- ANOTAÇÕES -->
-    <label for="anotacoesMeta">
-      📝 Anotações
-    </label>
-
-    <textarea
-      id="anotacoesMeta"
-      placeholder="Alguma observação sobre essa meta..."
-    ></textarea>
-
+    <label for="anotacoesMeta">📝 Anotações</label>
+    <textarea id="anotacoesMeta" placeholder="Alguma observação sobre essa meta..."></textarea>
 
     <div class="modal-acoes">
-      <button
-        type="button"
-        id="btnCancelarMeta"
-        class="btn-secundario"
-      >
-        Cancelar
-      </button>
-
-      <button
-        type="button"
-        id="btnCriarMeta"
-        class="btn-principal"
-      >
-        Criar meta
-      </button>
+      <button type="button" id="btnCancelarMeta" class="btn-secundario">Cancelar</button>
+      <button type="button" id="btnCriarMeta" class="btn-principal">Criar meta</button>
     </div>
   </div>
 </div>
@@ -2329,9 +2359,7 @@
 <!-- FICHA DA META -->
 <section id="fichaMeta" class="tela-modulo" style="display: none;">
   <div class="ficha-meta-cabecalho">
-    <button id="btnVoltarMetas" class="btn-voltar">
-      ← Voltar
-    </button>
+    <button id="btnVoltarMetas" class="btn-voltar">← Voltar</button>
 
     <div id="fichaMetaConteudo">
       <!-- Conteúdo preenchido pelo JavaScript -->
@@ -2339,7 +2367,7 @@
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./vendor/supabase.min.js"></script>
 <script src="supabase-config.js"></script>
 <script src="sincronizacao.js"></script>
 <script src="script.js"></script>
