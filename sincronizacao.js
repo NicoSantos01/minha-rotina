@@ -68,10 +68,19 @@ function registrarAlteracaoPendente(chave, tipo) {
   console.log("Pendente de sincronização:", chave);
 }
 
+// ==========================================
+// CONTROLE DO MONITORAMENTO DE SINCRONIZAÇÃO
+// ==========================================
+window.suprimirMonitoramentoSincronizacao = false;
+
 const salvarOriginal = Storage.prototype.setItem;
 
 Storage.prototype.setItem = function(chave, valor) {
-  const monitorar = this === localStorage && CHAVES_SINCRONIZAVEIS.has(chave);
+  const monitorar =
+    this === localStorage &&
+    !window.suprimirMonitoramentoSincronizacao &&
+    CHAVES_SINCRONIZAVEIS.has(chave);
+
   const valorAnterior = monitorar ? this.getItem(chave) : null;
 
   // Mantém o salvamento original
@@ -99,7 +108,11 @@ console.log("Monitor de alterações iniciado.");
 const removerOriginal = Storage.prototype.removeItem;
 
 Storage.prototype.removeItem = function(chave) {
-  const monitorar = this === localStorage && CHAVES_SINCRONIZAVEIS.has(chave);
+  const monitorar =
+    this === localStorage &&
+    !window.suprimirMonitoramentoSincronizacao &&
+    CHAVES_SINCRONIZAVEIS.has(chave);
+    
   const existia = monitorar && this.getItem(chave) !== null;
 
   // Mantém a exclusão original
