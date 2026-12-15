@@ -72,6 +72,11 @@ async function restaurarDadosDaNuvem() {
   try {
     const cliente = window.supabaseClient;
 
+    if (!cliente) {
+      alert("Conexão com Supabase não encontrada.");
+      return;
+    }
+
     const { data: usuario, error: erroUsuario } =
       await cliente.auth.getUser();
 
@@ -98,6 +103,7 @@ async function restaurarDadosDaNuvem() {
     // Valida todos os registros antes de alterar o PC
     for (const chave of chaves) {
       if (
+        !CHAVES_SINCRONIZAVEIS.has(chave) ||
         chave.startsWith("sb-") ||
         chave.toLowerCase().includes("auth-token") ||
         typeof dados[chave] !== "string"
@@ -106,52 +112,72 @@ async function restaurarDadosDaNuvem() {
       }
 
       JSON.parse(dados[chave]);
+
     }
 
-    if (chaves.length !== 11) {
-      throw new Error(
-        "Esperávamos 11 chaves, mas encontramos " +
-        chaves.length
-      );
-    }
+    // Identificar quais dados da nuvem já existem neste PC
+    const chavesExistentes = chaves.filter(
+      chave => localStorage.getItem(chave) !== null
+    );
+
+    const chavesNovas = chaves.filter(
+      chave => localStorage.getItem(chave) === null
+    );
 
     const confirmar = confirm(
-      "Restaurar as 11 chaves do iPhone neste PC?\n\n" +
-      "Os registros locais correspondentes serão substituídos. " +
-      "O backup na nuvem não será alterado."
+      "RESTAURAR BACKUP DA NUVEM NESTE PC?\n\n" +
+      "Total de chaves na nuvem: " + chaves.length + "\n" +
+      "Chaves que serão atualizadas: " + chavesExistentes.length + "\n" +
+      "Chaves novas que serão adicionadas: " + chavesNovas.length + "\n\n" +
+      "Os dados locais correspondentes serão substituídos.\n" +
+      "As chaves que existem somente neste PC serão preservadas.\n" +
+      "O backup na nuvem não será alterado.\n\n" +
+      "Deseja continuar?"
     );
 
     if (!confirmar) return;
 
-    // Guarda os valores atuais para permitir reversão
+    // Guardar os valores atuais para permitir reversão
     const anteriores = {};
 
     for (const chave of chaves) {
       anteriores[chave] = localStorage.getItem(chave);
     }
 
+    window.suprimirMonitoramentoSincronizacao = true;
+    
     try {
       for (const chave of chaves) {
         localStorage.setItem(chave, dados[chave]);
       }
     } catch (erroGravacao) {
-      for (const chave of chaves) {
-        if (anteriores[chave] === null) {
-          localStorage.removeItem(chave);
-        } else {
-          localStorage.setItem(chave, anteriores[chave]);
+      // Tentar restaurar os valores anteriores
+      try {
+        for (const chave of chaves) {
+          if (anteriores[chave] === null) {
+            localStorage.removeItem(chave);
+          } else {
+            localStorage.setItem(chave, anteriores[chave]);
+          }
         }
+      } catch (erroReversao) {
+        console.error("Erro ao reverter dados locais:", erroReversao);
       }
 
       throw erroGravacao;
+    } finally {
+      window.suprimirMonitoramentoSincronizacao = false;
     }
 
     alert(
-      "Dados restaurados com sucesso! " +
-      "O aplicativo será atualizado."
+      "Dados restaurados com sucesso!\n\n" +
+      "Chaves atualizadas: " + chavesExistentes.length +
+      "\nChaves adicionadas: " + chavesNovas.length +
+      "\n\nO aplicativo será atualizado."
     );
 
     location.reload();
+
 
   } catch (erro) {
     console.error("Erro na restauração:", erro);
