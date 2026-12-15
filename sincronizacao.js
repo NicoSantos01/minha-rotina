@@ -19,17 +19,19 @@ const CHAVES_SINCRONIZAVEIS = new Set([
   "tarefasTrabalho",
   "livrosLeitura",
   "ultimaLeituraRotina",
-  "metas"
+  "metas",
+  "diarioSaudeMental",
+  "modelosFinanceirosV2",
+  "movimentacoesFinanceirasV2",
+  "ultimoMesProcessadoFinancas"
 ]);
 
 // ==========================================
 // FILA DE SINCRONIZAÇÃO PENDENTE
 // ==========================================
-const CHAVE_FILA_SINCRONIZACAO =
-  "minhaRotina_sincronizacaoPendente";
+const CHAVE_FILA_SINCRONIZACAO = "minhaRotina_sincronizacaoPendente";
 
 function registrarAlteracaoPendente(chave, tipo) {
-
   if (!CHAVES_SINCRONIZAVEIS.has(chave)) return;
 
   let fila;
@@ -69,14 +71,8 @@ function registrarAlteracaoPendente(chave, tipo) {
 const salvarOriginal = Storage.prototype.setItem;
 
 Storage.prototype.setItem = function(chave, valor) {
-
-  const monitorar =
-    this === localStorage &&
-    CHAVES_SINCRONIZAVEIS.has(chave);
-
-  const valorAnterior = monitorar
-    ? this.getItem(chave)
-    : null;
+  const monitorar = this === localStorage && CHAVES_SINCRONIZAVEIS.has(chave);
+  const valorAnterior = monitorar ? this.getItem(chave) : null;
 
   // Mantém o salvamento original
   salvarOriginal.call(this, chave, valor);
@@ -103,13 +99,8 @@ console.log("Monitor de alterações iniciado.");
 const removerOriginal = Storage.prototype.removeItem;
 
 Storage.prototype.removeItem = function(chave) {
-
-  const monitorar =
-    this === localStorage &&
-    CHAVES_SINCRONIZAVEIS.has(chave);
-
-  const existia = monitorar &&
-    this.getItem(chave) !== null;
+  const monitorar = this === localStorage && CHAVES_SINCRONIZAVEIS.has(chave);
+  const existia = monitorar && this.getItem(chave) !== null;
 
   // Mantém a exclusão original
   removerOriginal.call(this, chave);
@@ -127,7 +118,6 @@ Storage.prototype.removeItem = function(chave) {
 // ==========================================
 // CONSULTAR VERSÃO ATUAL DA NUVEM
 // ==========================================
-
 async function consultarVersaoSincronizacao() {
   try {
     const cliente = window.supabaseClient;
@@ -178,12 +168,10 @@ async function consultarVersaoSincronizacao() {
 window.consultarVersaoSincronizacao =
   consultarVersaoSincronizacao;
 
-  // ==========================================
+// ==========================================
 // REGISTRAR VERSÃO-BASE DA NUVEM
 // ==========================================
-
 async function registrarVersaoBaseSincronizacao() {
-
   const fila = JSON.parse(
     localStorage.getItem(
       "minhaRotina_sincronizacaoPendente"
@@ -216,3 +204,139 @@ async function registrarVersaoBaseSincronizacao() {
 
 window.registrarVersaoBaseSincronizacao =
   registrarVersaoBaseSincronizacao;
+
+
+// ==========================================
+// ENVIO INICIAL SEGURO PARA A NUVEM
+// ==========================================
+async function enviarBackupParaNuvem() {
+  try {
+    const cliente = window.supabaseClient;
+
+    if (!cliente) {
+      alert("Conexão com Supabase não encontrada.");
+      return;
+    }
+
+    // Identificar usuário autenticado
+    const { data: autenticacao, error: erroAuth } =
+      await cliente.auth.getUser();
+
+    if (erroAuth || !autenticacao?.user) {
+      alert("Faça login antes de enviar o backup.");
+      return;
+    }
+
+    const userId = autenticacao.user.id;
+
+    // Consultar backup existente
+    const { data: registro, error: erroConsulta } =
+      await cliente
+        .from("dados_usuario")
+        .select("dados")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+    if (erroConsulta) {
+      throw erroConsulta;
+    }
+
+    const dadosNuvem = registro?.dados || {};
+
+    if (
+      typeof dadosNuvem !== "object" ||
+      Array.isArray(dadosNuvem)
+    ) {
+      throw new Error("Formato inválido do backup na nuvem.");
+    }
+
+    // Coletar somente as chaves autorizadas
+    const dadosLocais = {};
+
+    for (const chave of CHAVES_SINCRONIZAVEIS) {
+      const valor = localStorage.getItem(chave);
+
+      if (valor !== null) {
+        dadosLocais[chave] = valor;
+      }
+    }
+
+    if (Object.keys(dadosLocais).length === 0) {
+      alert("Nenhum dado local encontrado para enviar.");
+      return;
+    }
+
+    // Identificar o que será preservado e atualizado
+    const chavesLocais = Object.keys(dadosLocais);
+
+    const chavesSobrepostas = chavesLocais.filter(
+      chave => Object.prototype.hasOwnProperty.call(
+        dadosNuvem,
+        chave
+      )
+    );
+
+    const chavesExclusivasNuvem = Object.keys(dadosNuvem)
+      .filter(chave => !chavesLocais.includes(chave));
+
+    // Dados locais prevalecem, mas dados exclusivos da nuvem ficam
+    const dadosMesclados = {
+      ...dadosNuvem,
+      ...dadosLocais
+    };
+
+    const confirmar = confirm(
+      "ENVIAR BACKUP DO DISPOSITIVO PARA A NUVEM?\n\n" +
+      "Chaves locais encontradas: " +
+      chavesLocais.length + "\n" +
+      "Chaves que serão atualizadas: " +
+      chavesSobrepostas.length + "\n" +
+      "Chaves exclusivas da nuvem preservadas: " +
+      chavesExclusivasNuvem.length + "\n\n" +
+      "Os dados locais prevalecerão nas chaves em comum.\n" +
+      "Nenhum dado local será apagado.\n\n" +
+      "Deseja continuar?"
+    );
+
+    if (!confirmar) return;
+
+    // Criar ou atualizar o registro
+    const { error: erroEnvio } =
+      await cliente
+        .from("dados_usuario")
+        .upsert(
+          {
+            user_id: userId,
+            dados: dadosMesclados,
+            updated_at: new Date().toISOString()
+          },
+          {
+            onConflict: "user_id"
+          }
+        );
+
+    if (erroEnvio) {
+      throw erroEnvio;
+    }
+
+    alert(
+      "Backup enviado com sucesso!\n\n" +
+      "Chaves locais enviadas: " + chavesLocais.length +
+      "\nChaves exclusivas da nuvem preservadas: " +
+      chavesExclusivasNuvem.length
+    );
+
+    console.log("Backup enviado para o Supabase.");
+    console.log("Chaves locais:", chavesLocais);
+    console.log(
+      "Chaves preservadas da nuvem:",
+      chavesExclusivasNuvem
+    );
+
+  } catch (erro) {
+    console.error("Erro ao enviar backup:", erro);
+    alert("Não foi possível enviar o backup. Confira o console.");
+  }
+}
+
+window.enviarBackupParaNuvem = enviarBackupParaNuvem;
