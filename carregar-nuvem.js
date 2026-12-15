@@ -111,7 +111,13 @@ async function restaurarDadosDaNuvem() {
         throw new Error("Chave inválida: " + chave);
       }
 
-      JSON.parse(dados[chave]);
+      if (chave === "ultimoMesProcessadoFinancas") {
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(dados[chave])) {
+          throw new Error("Formato de mês inválido: " + dados[chave]);
+        }
+      } else {
+        JSON.parse(dados[chave]);
+      }
 
     }
 
