@@ -492,9 +492,9 @@
         </div>
       </div>
     
-    <!-- ALIMENTAÇÃO -->
+    <!-- ESTUDO DA TARDE -->
 
-    <!-- ALIMENTAÇÃO -->
+    <!-- TREINO -->
 
     <!-- ALIMENTAÇÃO -->
       
@@ -2450,6 +2450,7 @@
   }
 
   const btnBackup = criarOpcao("💾 Exportar backup");
+  const btnEnviarNuvem = criarOpcao("☁️ Enviar backup para nuvem");
   const btnRestaurar = criarOpcao("📂 Restaurar backup");
   const btnSincronizar = criarOpcao("🔄 Sincronizar dados");
   const btnConfiguracoes = criarOpcao("⚙️ Configurações");
@@ -2581,6 +2582,23 @@
   });
 
   // ==========================================
+  // ENVIO INICIAL DO BACKUP PARA A NUVEM
+  // ==========================================
+  btnEnviarNuvem.addEventListener("click", () => {
+    alternarMenu(false);
+
+    if (typeof window.enviarBackupParaNuvem !== "function") {
+      alert(
+        "A função de envio não foi carregada. " +
+        "Atualize o aplicativo e tente novamente."
+      );
+      return;
+    }
+
+    window.enviarBackupParaNuvem();
+  });
+  
+  // ==========================================
   // SAIR DA CONTA
   // ==========================================
   btnSair.addEventListener("click", async () => {
@@ -2602,6 +2620,7 @@
   });
 
   menu.appendChild(btnBackup);
+  menu.appendChild(btnEnviarNuvem);
   menu.appendChild(btnRestaurar);
   menu.appendChild(btnSincronizar);
   menu.appendChild(btnConfiguracoes);
